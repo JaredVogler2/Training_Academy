@@ -27,7 +27,7 @@ export const PEEK_TIME = 2400;
  *   demonstration   Glim turns two cards that match: this is what a pair is, and they stay face up
  *   help            every card is turned face up for a moment, and turned back
  */
-export function pairsScript(situation: MakeSituation): Script {
+export function pairsScript(situation: MakeSituation, open: boolean): Script {
   const { stage, event, lines, seconds } = situation;
   const script = new Writer(seconds);
   switch (event) {
@@ -53,6 +53,7 @@ export function pairsScript(situation: MakeSituation): Script {
     case 'hint-model':
       script.wait(200);
       if (lines.hint) script.say(lines.hint);
+      if (!open) script.essential();
       return script.beat({ show: 'glance' }).wait(PEEK_TIME).end(REST);
     // There is no wrong answer here, and no other kind of help; whatever else is said is said and no more.
     case 'incorrect':
@@ -96,18 +97,21 @@ export function PairsBoard({ state, runner, pack, module, paused, calm }: BoardP
   const event = eventOf(state);
   const script = useMemo(
     () =>
-      pairsScript({
-        stage: view.stage,
-        event,
-        again,
-        parts: 2,
-        sequence: [],
-        lines: linesOf(state),
-        seconds,
-      }),
+      pairsScript(
+        {
+          stage: view.stage,
+          event,
+          again,
+          parts: 2,
+          sequence: [],
+          lines: linesOf(state),
+          seconds,
+        },
+        task.open === true,
+      ),
     // `state` changes with every tap; the script depends only on what is listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view.key, view.hintsUsed, event, asked, seconds],
+    [view.key, view.hintsUsed, event, asked, seconds, task.open],
   );
   const run = `${view.key}/${String(view.hintsUsed)}/${event}/${String(asked)}`;
   const { beat } = useScript(script, run, !paused, calm);
@@ -181,7 +185,7 @@ export function PairsBoard({ state, runner, pack, module, paused, calm }: BoardP
                   data-picked={picked && !found}
                   data-found={found}
                   aria-label={faceUp ? card.label : lessonText.turnedOver}
-                  aria-disabled={demo || answered || found}
+                  aria-disabled={demo || answered || found || peeking}
                   onClick={() => turn(place)}
                 >
                   <span className={styles.pairFace}>

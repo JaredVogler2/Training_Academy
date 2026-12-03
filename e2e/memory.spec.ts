@@ -85,6 +85,25 @@ test.describe('find the pairs', () => {
     await answer(page, press);
     await expect(caption(page)).toHaveText('Yes. You found them all.');
   });
+
+  test('help turns over the hidden cards even with less motion', async ({ page, press }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(play('mf-pairs-01'));
+    await press(myTurn(page));
+    await answer(page, press);
+    await press(next(page));
+
+    const board = page.getByTestId('pairs-board');
+    const pictures = board.locator('svg[data-picture]');
+    const waiting = board.locator('[data-place][aria-disabled="true"]');
+    await expect(pictures).toHaveCount(0);
+    await press(page.getByRole('button', { name: 'Help me' }));
+    await expect(caption(page)).toHaveText('Look. Here they all are.');
+    await expect(pictures).toHaveCount(4);
+    await expect(waiting).toHaveCount(4);
+    await expect(pictures).toHaveCount(0);
+    await expect(waiting).toHaveCount(0);
+  });
 });
 
 test.describe('which one was there?', () => {
@@ -103,7 +122,7 @@ test.describe('which one was there?', () => {
     );
     // …and then gone from the page altogether.
     await expect(prompt(page)).toHaveAttribute('data-covered', 'true');
-    await expect(prompt(page).locator('svg')).toHaveCount(0);
+    await expect(prompt(page).locator('svg[data-picture]')).toHaveCount(0);
     await expect(prompt(page)).toContainText('Covered up, for now');
     await expect(prompt(page)).not.toContainText('To remember');
     await expect(caption(page)).toContainText('Which of these was there?');
@@ -602,6 +621,21 @@ test.describe('remember it your way', () => {
     await expect(next(page)).toBeVisible();
     // Right, and written down as helped: it is never counted as done alone.
     expect((await stored(page)).at(-1)).toMatchObject({ assistance: 'hint', outcome: 'correct' });
+  });
+
+  test('help shows the chosen way again even with less motion', async ({ page, press }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await toMyTurn(page, press);
+    await press(wayButton(page, 'groups'));
+    await press(ready(page));
+
+    const groups = things(page).locator('[data-scene="groups"]');
+    await expect(groups).toHaveCount(0);
+    await press(page.getByRole('button', { name: 'Help me' }));
+    await expect(board(page)).toHaveAttribute('data-phase', 'again');
+    await expect(groups).toBeVisible();
+    await expect(board(page)).toHaveAttribute('data-phase', 'ask');
+    await expect(groups).toHaveCount(0);
   });
 
   test('asks for all four again with no hint, as a question of its own, and counts the two apart', async ({

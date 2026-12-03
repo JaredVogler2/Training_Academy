@@ -211,7 +211,7 @@ export function recallScript(situation: RecallSituation): Script {
     case 'hint-model':
       script.wait(200);
       if (lines.hint) script.say(lines.hint);
-      return script.beat({ show: 'glance' }).wait(lookingTime(scene)).end(REST);
+      return script.essential().beat({ show: 'glance' }).wait(lookingTime(scene)).end(REST);
     case 'hint-eliminate':
     case 'hint-step':
     case 'hint-reveal':

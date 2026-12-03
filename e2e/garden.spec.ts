@@ -292,7 +292,7 @@ test.describe('how many, at a glance', () => {
     await expect(group).toHaveAttribute('data-covered', 'true');
     await expect(choices.first()).toHaveAttribute('data-turned-away', 'false');
     // What is covered is not on the page at all: there is nothing there to peek at.
-    await expect(group.locator('svg')).toHaveCount(0);
+    await expect(group.locator('svg[data-count]')).toHaveCount(0);
     // A screen reader is told it is covered, not what is under it.
     await expect(group).toContainText('Covered up, for now');
 
@@ -301,10 +301,14 @@ test.describe('how many, at a glance', () => {
     await page.waitForTimeout(1200);
     await expect(group).toHaveAttribute('data-covered', 'true');
 
-    // Another look is help: it uncovers the group once more, and then covers it.
-    await press(page.getByRole('button', { name: 'Help me' }));
+    // The cover offers a way to recover a missed look. It uses the same hint as the light bulb.
+    const lookAgain = group.getByRole('button', { name: 'Look at the group again' });
+    await press(lookAgain);
+    await expect(caption(page)).toHaveText('Here it is again. Take another look.');
     await expect(group).toHaveAttribute('data-covered', 'false');
+    await expect(choices.first()).toHaveAttribute('data-turned-away', 'true');
     await expect(group).toHaveAttribute('data-covered', 'true');
+    await expect(lookAgain).toHaveCount(0);
 
     // The right answer uncovers it for good, and the two are counted together.
     await answer(page, press);

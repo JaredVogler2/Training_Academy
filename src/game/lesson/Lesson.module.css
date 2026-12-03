@@ -195,6 +195,11 @@
   transform: translateY(0);
 }
 
+.lookAgain {
+  position: relative;
+  grid-area: 1 / 1;
+}
+
 /* What the question is about stands in front of the cover, on a small card of its own. */
 .cue {
   position: relative;

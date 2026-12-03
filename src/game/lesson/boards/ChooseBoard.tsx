@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
-import { IconCheck, IconPointer } from '@/ui/icons';
+import { playCue } from '@/audio';
+import { ActionButton } from '@/ui/controls';
+import { IconCheck, IconHint, IconPointer } from '@/ui/icons';
 import { Foot, type BoardProps } from '../frame';
 import { lessonText } from '../text';
 import styles from '../Lesson.module.css';
@@ -17,6 +19,7 @@ export function ChooseBoard(props: BoardProps) {
   const {
     challenge,
     view,
+    demo,
     answered,
     glance,
     again,
@@ -37,6 +40,12 @@ export function ChooseBoard(props: BoardProps) {
   const { Picture } = module;
 
   const stimulus = challenge.prompt.stimulus;
+  const canLookAgain =
+    covered &&
+    !turnedAway &&
+    !demo &&
+    !challenge.prompt.cue &&
+    challenge.hints[view.hintsUsed]?.type === 'model';
   return (
     <>
       <div
@@ -81,6 +90,19 @@ export function ChooseBoard(props: BoardProps) {
             />
           )}
           {glance && <span className={styles.cover} aria-hidden="true" />}
+          {canLookAgain && (
+            <ActionButton
+              round
+              className={`${styles.barButton} ${styles.lookAgain}`}
+              icon={<IconHint />}
+              aria-label={lessonText.lookAgain}
+              data-tip={lessonText.lookAgain}
+              onClick={() => {
+                playCue('tap');
+                void runner.hint();
+              }}
+            />
+          )}
           {/* What the question is about, in front of the cover: "what went with this?" Not before the look. */}
           {covered && !unseen && challenge.prompt.cue && (
             <span className={styles.cue} data-testid="cue">

@@ -7,6 +7,7 @@ export const lessonText = {
   done: 'Done',
   ready: 'Ready',
   help: 'Help me',
+  lookAgain: 'Look at the group again',
   leave: 'Leave the activity',
   sayAgain: 'Show me again',
   pause: 'Pause',

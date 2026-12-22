@@ -446,9 +446,26 @@ keeps it in `sessionStorage` for the life of the tab, and:
   saved as it is given, so there is nothing to lose.
 
 `readHouse` takes an `https` address, or an `http` one inside a home (`localhost`, a private address, a bare or
-`.local` name), and nothing with a name and password in it, nor this site itself. Anything else is no house, and
-the game is as it is for everyone else. No address is written in the game, and going back is a navigation, not a
+`.local` name), not this site itself, and keeps only the page of it. Anything else is no house, and the game is as
+it is for everyone else. No address is written in the game, and going back is a navigation, not a
 request: the Content-Security-Policy is as it was.
+
+**Telling the house what was played** is off until a grown-up switches it on, in the card "Your home screen" in
+their area (`app/telling.ts`). The card is there only where a home screen has opened the game, or is still told. It
+names the site, because anyone can make a link with a `back` in it: the yes is kept for that one site
+(`training-academy.house.told`, in `localStorage`), and a house on any other is told nothing. While it is on, the
+line at the top of the area no longer says that nothing leaves the device.
+
+What is told goes back in the same way, as `#trip=…&played=<JSON>` (`game/report.ts`):
+
+```
+{ v: 1, players: [{ id, picture, sittings: [[sitting, activity, began, finished, answers, withHelp], …] }] }
+```
+
+The last two weeks, the newest 120 sittings of everyone together, and nobody who has played nothing. No nickname,
+no answer, nor whether one was right. The same sittings are told each time, so a home screen that misses one trip
+has them on the next, and one that keeps them has to know them by their ids. If they cannot be read within a second
+and a half, the child goes home without them.
 
 ## The hub
 

@@ -1,5 +1,5 @@
 import { playCue } from '@/audio';
-import { BrandMark, HousePicture } from '@/ui/art';
+import { BrandMark } from '@/ui/art';
 import { ToggleButton } from '@/ui/controls';
 import { IconGrownUps, IconMotionCalm, IconMotionOn, IconSoundOff, IconSoundOn } from '@/ui/icons';
 import { goToHouse, useHouse } from './house';
@@ -32,10 +32,10 @@ export function TopBar({ route }: { route: Route }) {
           data-testid="to-house"
           onClick={() => {
             playCue('sail');
-            goToHouse();
+            void goToHouse();
           }}
         >
-          <HousePicture className={styles.housePicture} />
+          <span className={styles.housePicture} />
           <span className={styles.houseName} aria-hidden="true">
             {ui.toHouseShort}
           </span>

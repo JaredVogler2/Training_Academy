@@ -84,7 +84,7 @@ export function App() {
   }, []);
 
   // Opened from a family's home screen, and nobody is here any more: go back to it.
-  useEffect(() => (fromHouse ? watchForNobody(goToHouse) : undefined), [fromHouse]);
+  useEffect(() => (fromHouse ? watchForNobody(() => void goToHouse()) : undefined), [fromHouse]);
 
   // After a navigation: name the page, tell assistive technology, and move focus to the new content.
   useEffect(() => {

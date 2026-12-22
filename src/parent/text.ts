@@ -15,6 +15,9 @@ export const grownUpText = {
     'Holding the button for two seconds keeps small fingers out by accident. It is not a lock: anyone who can hold a button can come in.',
   privacy:
     'Everything here stays on this device. There is no account, nothing is uploaded, and there is no tracking.',
+  /** Instead of that, where a grown-up has said that the family's home screen may be told what was played. */
+  privacyTold: (site: string) =>
+    `Everything here is kept on this device. There is no account and no tracking. Because it is switched on below, your home screen at ${site} is told what was played.`,
 
   players: 'Players',
   noPlayers:
@@ -139,6 +142,14 @@ export const grownUpText = {
   eraseBody:
     'Every player and every record is removed from this device. It cannot be undone. Save a copy of anyone you want to keep first.',
   eraseConfirm: 'Erase everything',
+
+  house: 'Your home screen',
+  houseBody: (site: string) =>
+    `The game was opened from ${site}. The picture of a house at the top leads back there, and the game goes back by itself when nobody has touched it for five minutes.`,
+  houseBefore: (site: string) => `The game can be opened from your home screen at ${site}.`,
+  tellHouse: 'Tell our home screen what was played',
+  tellHouseHelp:
+    'Off unless you switch it on. Each time the screen goes back, it takes along what each player has done in the last two weeks: their picture, which activities they opened and when, whether they finished, and how many answers were given alone or with help. It does not take nicknames, the answers themselves, or whether they were right. Switch it on only if you know that address.',
 
   device: 'This device',
   sound: 'Sound',

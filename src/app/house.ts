@@ -1,3 +1,4 @@
+import { getRepository, now } from '@/game/services';
 import { returnToFrontDoor } from './journey';
 import { navigate } from './navigation';
 import { createStore, useStore } from './store';
@@ -16,6 +17,10 @@ import { createStore, useStore } from './store';
  * house, and nothing here does anything.
  *
  * The address of the house is always the one that was given: none is written in the game.
+ *
+ * What was played may go home too, if a grown-up has said so for that house in the grown-ups' area. Anyone can make
+ * a link that opens the game with an address in it, so an address is never enough: until a grown-up has said yes to
+ * this very one, all that goes back is the number it came with.
  */
 
 export interface House {
@@ -29,36 +34,29 @@ export const HOUSE_KEY = 'training-academy.house';
 /** How long nobody has to have touched the game before it goes back by itself. */
 export const NOBODY_HERE_MS = 5 * 60_000;
 
-const TRIP = /^[A-Za-z0-9_-]{8,64}$/;
+const TRIP = /^[\w-]{8,64}$/;
 /** Addresses inside a home, where a family trying the home screen out has no certificate to offer. */
 const AT_HOME =
-  /^(localhost|127(\.\d{1,3}){3}|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|[a-z0-9-]+(\.local)?)$/i;
+  /^(localhost|(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d+)+|[a-z0-9-]+(\.local)?)$/;
 
-/** The address as it will be used, or nothing if it is not one to send a child to. */
-function safeAddress(given: string | null, own: string): string | null {
-  if (given === null || given.length > 300) return null;
+/**
+ * Read what a home screen put after the `#`. Anything that is not an address to send a child to is no house at all.
+ * Only the page is kept of the address: what else was in it is dropped.
+ */
+export function readHouse(hash: string, own: string): House | null {
+  const given = new URLSearchParams(hash.slice(1));
+  const trip = given.get('trip') ?? '';
   let url: URL;
   try {
-    url = new URL(given);
+    url = new URL(given.get('back') ?? '');
   } catch {
     return null;
   }
-  const allowed =
-    url.protocol === 'https:' || (url.protocol === 'http:' && AT_HOME.test(url.hostname));
-  if (!allowed || url.username !== '' || url.password !== '' || url.origin === own) return null;
-  return url.origin + url.pathname;
-}
-
-/** Read what a home screen put after the `#`. Anything not exactly as it should be is no house at all. */
-export function readHouse(hash: string, own: string): House | null {
-  const given = new URLSearchParams(hash.replace(/^#/, ''));
-  const back = safeAddress(given.get('back'), own);
-  const trip = given.get('trip') ?? '';
-  return back !== null && TRIP.test(trip) ? { back, trip } : null;
-}
-
-function asHash(house: House): string {
-  return new URLSearchParams({ back: house.back, trip: house.trip }).toString();
+  const { protocol, hostname, origin, pathname } = url;
+  const safe = protocol === 'https:' || (protocol === 'http:' && AT_HOME.test(hostname));
+  return safe && origin !== own && hash.length < 600 && TRIP.test(trip)
+    ? { back: origin + pathname, trip }
+    : null;
 }
 
 function remembered(): House | null {
@@ -82,7 +80,7 @@ export function arriveFromHouse(): void {
   house.set(given);
   try {
     // Kept for as long as the tab lives, so that a refresh in the middle of the game does not lose the way back.
-    window.sessionStorage.setItem(HOUSE_KEY, asHash(given));
+    window.sessionStorage.setItem(HOUSE_KEY, window.location.hash);
   } catch {
     // Not remembered beyond this page.
   }
@@ -92,16 +90,34 @@ export function arriveFromHouse(): void {
   navigate({ name: 'home' }, { replace: true });
 }
 
-let leaving = false;
+/** Where the one site that may be told what was played is remembered (`./telling`). */
+export const TOLD_KEY = 'training-academy.house.told';
 
-/** Go back to the house. Every answer has been saved as it was given, so there is nothing to finish first. */
-export function goToHouse(): void {
+/** The site a house is on: what a grown-up says yes to. */
+export const siteOf = (house: House): string => new URL(house.back).origin;
+
+/** What was played, as it travels, if this house may be told. Fetched only then: hardly anyone needs it. */
+async function whatToTell(to: House): Promise<string | null> {
+  try {
+    if (window.localStorage.getItem(TOLD_KEY) !== siteOf(to)) return null;
+    const { addUp } = await import('@/game/report');
+    return await addUp(await getRepository(), now());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Go back to the house. Every answer has been saved as it was given, so there is nothing to finish first, and to ask
+ * twice is to ask once.
+ */
+export async function goToHouse(): Promise<void> {
   const to = house.get();
-  if (!to || leaving) return;
-  leaving = true;
-  // The browser's own way back can bring this very page back as it was left: the house works again then.
-  window.addEventListener('pageshow', () => (leaving = false), { once: true });
-  window.location.replace(`${to.back}#${new URLSearchParams({ trip: to.trip }).toString()}`);
+  if (!to) return;
+  const home = new URLSearchParams({ trip: to.trip });
+  const played = await whatToTell(to);
+  if (played !== null) home.set('played', played);
+  window.location.replace(`${to.back}#${home.toString()}`);
 }
 
 /** Call `gone` once nobody has touched the game for `NOBODY_HERE_MS`. Returns the way to stop watching. */

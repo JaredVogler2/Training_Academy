@@ -1,4 +1,13 @@
-import { expect, screenFit, test, worldSettled, type Page } from './fixtures';
+import {
+  LESSON_PATH,
+  expect,
+  finishCorrectly,
+  holdGateOpen,
+  screenFit,
+  test,
+  worldSettled,
+  type Page,
+} from './fixtures';
 
 /**
  * The game opened from a family's own home screen, and the way back to it.
@@ -52,6 +61,61 @@ test.describe('opened from the family’s home screen', () => {
     expect(back.origin + back.pathname).toBe(HOUSE);
     expect(Object.fromEntries(new URLSearchParams(back.hash.slice(1)))).toEqual({ trip: TRIP });
     expect(back.search).toBe('');
+  });
+
+  test('tells it what was played only once a grown-up has switched that on', async ({
+    page,
+    press,
+    guard,
+  }) => {
+    await aHomeScreen(page, guard);
+    const house = page.getByRole('button', { name: 'Back to our house' });
+    const goHome = async () => {
+      await press(house);
+      await expect(page.getByRole('heading', { name: 'Our house' })).toBeVisible();
+      return Object.fromEntries(new URLSearchParams(new URL(page.url()).hash.slice(1)));
+    };
+
+    // Somebody plays an activity through.
+    await page.goto(ARRIVING);
+    await press(page.getByTestId('front-door').locator('button[data-avatar="star"]'));
+    await expect(page.getByTestId('front-door')).toHaveCount(0);
+    await page.goto(LESSON_PATH);
+    await finishCorrectly(page, press);
+    await page.goto('/world/number-garden');
+    expect(await goHome(), 'nobody has said yes').toEqual({ trip: TRIP });
+
+    // A grown-up reads what it is about, and switches it on.
+    await page.goto(ARRIVING);
+    await expect(page.getByTestId('front-door')).toBeVisible();
+    await page.getByRole('link', { name: 'Grown-ups' }).click();
+    await holdGateOpen(page);
+    await expect(page.getByText('nothing is uploaded')).toBeVisible();
+    const card = page.getByTestId('home-screen');
+    await expect(card).toContainText('https://home.example');
+    const tell = card.getByRole('checkbox', { name: 'Tell our home screen what was played' });
+    await expect(tell).not.toBeChecked();
+    await tell.check();
+    // The page no longer says that nothing leaves it.
+    await expect(page.getByText('nothing is uploaded')).toHaveCount(0);
+    await expect(page.getByText('is told what was played')).toBeVisible();
+    expect((await screenFit(page)).sideways).toEqual([]);
+
+    const brought = await goHome();
+    expect(Object.keys(brought).sort()).toEqual(['played', 'trip']);
+    const report = JSON.parse(brought.played ?? '') as {
+      v: number;
+      players: { id: string; picture: string; sittings: (string | number)[][] }[];
+    };
+    expect(report.v).toBe(1);
+    expect(report.players).toHaveLength(1);
+    expect(Object.keys(report.players[0] ?? {}).sort()).toEqual(['id', 'picture', 'sittings']);
+    expect(report.players[0]?.picture).toBe('star');
+    const [sitting] = report.players[0]?.sittings ?? [];
+    expect(sitting?.[1]).toBe('ng-same-amount-01');
+    expect(sitting?.[3], 'finished').toBe(1);
+    expect(sitting?.[4], 'answers given').toBeGreaterThan(0);
+    expect(sitting?.[5], 'none of them with help').toBe(0);
   });
 
   test('goes back by itself when nobody has touched it for five minutes', async ({

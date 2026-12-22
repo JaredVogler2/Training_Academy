@@ -228,6 +228,18 @@ test.describe('accessibility', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
+  test('the grown-ups area when the family’s own home screen opened the game', async ({ page }) => {
+    const opened = new URLSearchParams({
+      back: 'https://home.example/wall',
+      trip: 'trip-12345678',
+    });
+    await page.goto(`/#${opened.toString()}`);
+    await expect(page.getByRole('button', { name: 'Back to our house' })).toBeVisible();
+    await openGrownUps(page);
+    await page.getByTestId('home-screen').getByRole('checkbox').check();
+    await expectNoViolations(page, 'the grown-ups area, with the home screen told');
+  });
+
   test('the not-found page', async ({ page }) => {
     await page.goto('/nowhere');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -45,9 +45,8 @@ describe('what a home screen says when it opens the game', () => {
     ['a file', from('file:///etc/hosts')],
     ['a public address that is not secure', from('http://home.example/wall')],
     ['a public address made to look like one at home', from('http://192.168.1.20.example/wall')],
-    ['a name and password', from('https://me:secret@home.example/wall')],
     ['the game itself', from(`${OWN}/`)],
-    ['an address longer than any home screen’s', from(`https://home.example/${'a'.repeat(400)}`)],
+    ['an address longer than any home screen’s', from(`https://home.example/${'a'.repeat(600)}`)],
     ['nothing at all', ''],
   ])('is no house when it is %s', async (_, hash) => {
     const { readHouse } = await import('@/app/house');
@@ -56,7 +55,7 @@ describe('what a home screen says when it opens the game', () => {
 
   it('keeps only the page: nothing else that was in the address goes back with the child', async () => {
     const { readHouse } = await import('@/app/house');
-    expect(readHouse(from('https://home.example/wall?who=me#there'), OWN)?.back).toBe(
+    expect(readHouse(from('https://me:secret@home.example/wall?who=me#there'), OWN)?.back).toBe(
       'https://home.example/wall',
     );
   });
@@ -110,5 +109,87 @@ describe('arriving from the house', () => {
     gone.mockClear();
     vi.advanceTimersByTime(20 * 60_000);
     expect(gone).not.toHaveBeenCalled();
+  });
+});
+
+describe('going back to the house', () => {
+  const replace = vi.fn<(address: string | URL) => void>();
+  const addUp = vi.fn();
+  const report = '{"v":1,"players":[]}';
+
+  beforeEach(() => {
+    vi.resetModules();
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+    replace.mockReset();
+    addUp.mockReset().mockResolvedValue(report);
+    vi.doMock('@/game/report', () => ({ addUp }));
+    vi.spyOn(window.location, 'replace').mockImplementation(replace);
+    window.history.replaceState(null, '', `/${from('https://home.example/wall')}`);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.doUnmock('@/game/report');
+    vi.useRealTimers();
+    window.history.replaceState(null, '', '/');
+  });
+
+  /** Where the game went, and what it took with it. */
+  const went = () => {
+    expect(replace).toHaveBeenCalledTimes(1);
+    const url = new URL(replace.mock.calls[0]?.[0] ?? '');
+    return {
+      to: url.origin + url.pathname + url.search,
+      took: Object.fromEntries(new URLSearchParams(url.hash.slice(1))),
+    };
+  };
+
+  it('takes only the number it came with, until a grown-up has said more may be told', async () => {
+    const { arriveFromHouse, goToHouse } = await import('@/app/house');
+    arriveFromHouse();
+    await goToHouse();
+    expect(went()).toEqual({ to: 'https://home.example/wall', took: { trip: TRIP } });
+    expect(addUp).not.toHaveBeenCalled();
+  });
+
+  it('takes what was played to the one site a grown-up has said yes to', async () => {
+    const { arriveFromHouse, goToHouse } = await import('@/app/house');
+    const { allowTelling } = await import('@/app/telling');
+    arriveFromHouse();
+    allowTelling('https://home.example');
+    await goToHouse();
+    expect(went()).toEqual({
+      to: 'https://home.example/wall',
+      took: { trip: TRIP, played: report },
+    });
+  });
+
+  it('tells nothing to another site that opens the game, though a grown-up said yes to one before', async () => {
+    window.localStorage.setItem('training-academy.house.told', 'https://home.example');
+    window.history.replaceState(null, '', `/${from('https://elsewhere.example/wall')}`);
+    const { arriveFromHouse, goToHouse } = await import('@/app/house');
+    arriveFromHouse();
+    await goToHouse();
+    expect(went()).toEqual({ to: 'https://elsewhere.example/wall', took: { trip: TRIP } });
+    expect(addUp).not.toHaveBeenCalled();
+  });
+
+  it('goes back all the same when what was played cannot be read', async () => {
+    addUp.mockRejectedValue(new Error('no'));
+    const { arriveFromHouse, goToHouse } = await import('@/app/house');
+    const { allowTelling } = await import('@/app/telling');
+    arriveFromHouse();
+    allowTelling('https://home.example');
+    await goToHouse();
+    expect(went().took).toEqual({ trip: TRIP });
+  });
+
+  it('forgets the yes when a grown-up takes it back', async () => {
+    const { TOLD_KEY } = await import('@/app/house');
+    const { allowTelling } = await import('@/app/telling');
+    allowTelling('https://home.example');
+    expect(window.localStorage.getItem(TOLD_KEY)).toBe('https://home.example');
+    allowTelling(null);
+    expect(window.localStorage.getItem(TOLD_KEY)).toBeNull();
   });
 });

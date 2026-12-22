@@ -2,7 +2,8 @@
 
 A browser game that teaches young children (about 3½ to 6) the foundations of reading, number, planning, memory and
 making things, through short picture-led activities on a small archipelago. It is a static web app, built to be
-hosted on Vercel. There is no account, no server, no advertising and no tracking: everything a child does stays on the device.
+hosted on Vercel. There is no account, no server, no advertising and no tracking: everything a child does stays on the device, unless
+a grown-up switches on telling the family's own home screen what was played.
 
 ## Where it stands
 

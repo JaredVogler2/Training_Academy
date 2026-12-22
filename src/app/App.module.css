@@ -83,6 +83,53 @@
   white-space: nowrap;
 }
 
+/* The way back to the family's home screen, when that is where the game was opened from. */
+.house {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: var(--tap-small);
+  padding: 0 14px 0 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 3px 0 rgb(34 48 79 / 16%);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The two ways back stay together at the start of the bar. */
+.topbar[data-house='true'] .brand {
+  margin-right: auto;
+}
+
+/* Drawn here and not with the other pictures: nobody who was not sent by a home screen has to download it. */
+.housePicture {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23c94f3b' d='M43 10h7v14h-7z'/%3E%3Cpath fill='%23fff3d6' d='M12 29h40v25q0 3-3 3H15q-3 0-3-3z'/%3E%3Cpath fill='%23e8705a' d='M32 6 5 30.500q-1.500 2 1 3h52q2.500-1 1-3z'/%3E%3Cpath fill='%23c94f3b' d='M32 6 5 30.500q-1 1.300-.300 2.300L32 12l27.300 20.800q.700-1-.300-2.300z'/%3E%3Cpath fill='%234a90b8' d='M26 57V43q0-6 6-6t6 6v14z'/%3E%3Cpath fill='%23ffd35c' d='M16 39h7v8h-7zM41 39h7v8h-7z'/%3E%3Cpath fill='%23fffaf0' d='M32 29.500c-4.500-3-5.500-5-4.500-6.900 1-1.700 3.500-1.600 4.500.400 1-2 3.500-2.100 4.500-.400 1 1.900 0 3.900-4.500 6.900z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* A screen on a wall is touched from arm's length, by the smallest person in the house. */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .house {
+    height: 56px;
+    padding-right: 20px;
+    font-size: 1.25rem;
+  }
+
+  .housePicture {
+    width: 50px;
+    height: 50px;
+  }
+}
+
 .topbarActions {
   display: flex;
   flex: none;
@@ -122,6 +169,25 @@
 
 /* Narrow phones: the name stacks on two lines so it is never cut off. */
 @media (max-width: 479px) {
+  .house {
+    justify-content: center;
+    width: var(--tap-small);
+    padding: 0;
+  }
+
+  .houseName {
+    display: none;
+  }
+
+  /* With the house beside it there is room for the picture only; it is still named for a screen reader. */
+  .topbar[data-house='true'] .brand {
+    padding-right: 4px;
+  }
+
+  .topbar[data-house='true'] .brandName {
+    display: none;
+  }
+
   .brand {
     gap: 8px;
     padding-right: 14px;

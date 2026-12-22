@@ -9,6 +9,9 @@ export const ui = {
   skipToContent: 'Skip to content',
   home: 'Home',
   backHome: 'Back to the islands',
+  /** The picture of a house, there when a family's own home screen opened the game. */
+  toHouse: 'Back to our house',
+  toHouseShort: 'Our house',
   chooseWorld: 'Choose a world',
   worlds: 'Worlds',
   sound: 'Sound',

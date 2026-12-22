@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/app/App';
 import { mark, observeVitals, recordError } from '@/app/diagnostics';
+import { arriveFromHouse } from '@/app/house';
 import { registerServiceWorker } from '@/app/serviceWorker';
 import { applyMotionToDocument, settingsStore } from '@/app/settings';
 import { installTouchGuards } from '@/app/touch';
@@ -15,6 +16,7 @@ observeVitals();
 
 // Motion preference first, so the very first frame already respects it.
 applyMotionToDocument(settingsStore(), document.documentElement);
+arriveFromHouse();
 installAudioUnlock(window);
 installTouchGuards(window);
 

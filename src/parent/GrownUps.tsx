@@ -10,6 +10,7 @@ import {
 import { lazyView } from '@/app/chunks';
 import { audio, voice } from '@/audio';
 import { getDiagnostics, subscribeDiagnostics } from '@/app/diagnostics';
+import { siteOf, useHouse } from '@/app/house';
 import {
   GRAPHICS_OPTIONS,
   MOTION_OPTIONS,
@@ -18,6 +19,7 @@ import {
   type GraphicsOption,
   type MotionOption,
 } from '@/app/settings';
+import { allowTelling, useTold } from '@/app/telling';
 import { AVATAR_IDS, type AvatarId, type Profile } from '@/engine';
 import {
   activeProfile,
@@ -58,7 +60,8 @@ import styles from './GrownUps.module.css';
  * The grown-ups area: who plays on this device, what each player has shown, and full control of the data.
  *
  * It sits behind a press-and-hold. That keeps small fingers out by accident; it is not a lock and is not described as
- * one. Everything here stays on the device — there is no account and nothing is uploaded.
+ * one. Everything here stays on the device — there is no account and nothing is uploaded. The one thing that can leave
+ * is what was played, for the family's own home screen, and only once a grown-up has switched that on here.
  */
 
 /** Unlocked for as long as the page stays open; a reload asks again. */
@@ -327,6 +330,33 @@ function Data({
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// The family's own home screen
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Whether the home screen that opened the game may be told what was played. Not here if none ever has. */
+function HomeScreen() {
+  const house = useHouse();
+  const told = useTold();
+  const site = house ? siteOf(house) : told;
+  if (site === null) return null;
+  return (
+    <section className={styles.card} aria-labelledby="house-title" data-testid="home-screen">
+      <h2 id="house-title">{text.house}</h2>
+      <p>{house ? text.houseBody(site) : text.houseBefore(site)}</p>
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          checked={told === site}
+          onChange={(event) => allowTelling(event.target.checked ? site : null)}
+        />
+        <span>{text.tellHouse}</span>
+      </label>
+      <p className={styles.small}>{text.tellHouseHelp}</p>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Device settings and diagnostics
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -497,6 +527,7 @@ function Voice() {
 function Area() {
   const state = useProfiles();
   const playing = activeProfile(state);
+  const told = useTold();
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
 
@@ -512,7 +543,7 @@ function Area() {
           {text.backToGame}
         </ActionLink>
       </header>
-      <p className={styles.lead}>{text.privacy}</p>
+      <p className={styles.lead}>{told === null ? text.privacy : text.privacyTold(told)}</p>
       <p className={styles.small}>
         <a href="/assets/dependency-licenses.txt">Code licenses</a> ·{' '}
         <a href="/assets/additional-licenses.txt">Font and additional code licenses</a>
@@ -524,6 +555,7 @@ function Area() {
       <Evidence key={playing?.id ?? 'nobody'} profile={playing} />
       <Guides />
       <Data profile={playing} onDialog={setDialog} />
+      <HomeScreen />
       <DeviceSettings />
       <Voice />
       <Diagnostics />

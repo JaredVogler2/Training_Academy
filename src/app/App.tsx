@@ -8,6 +8,7 @@ import { TopBar } from './TopBar';
 import { Loading, NotFound, Trouble } from './Trouble';
 import { lazyView } from './chunks';
 import { mark } from './diagnostics';
+import { goToHouse, useHouse, watchForNobody } from './house';
 import { useRoute } from './navigation';
 import { toPath, type Route } from './router';
 import { pageTitle, ui } from './strings';
@@ -76,10 +77,14 @@ export function App() {
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
   const [announcement, setAnnouncement] = useState('');
+  const fromHouse = useHouse() !== null;
 
   useEffect(() => {
     mark('shell-ready');
   }, []);
+
+  // Opened from a family's home screen, and nobody is here any more: go back to it.
+  useEffect(() => (fromHouse ? watchForNobody(() => void goToHouse()) : undefined), [fromHouse]);
 
   // After a navigation: name the page, tell assistive technology, and move focus to the new content.
   useEffect(() => {

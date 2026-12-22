@@ -2,6 +2,7 @@ import { playCue } from '@/audio';
 import { BrandMark } from '@/ui/art';
 import { ToggleButton } from '@/ui/controls';
 import { IconGrownUps, IconMotionCalm, IconMotionOn, IconSoundOff, IconSoundOn } from '@/ui/icons';
+import { goToHouse, useHouse } from './house';
 import { Link } from './navigation';
 import type { Route } from './router';
 import { settingsStore, useReducedMotion, useSettings } from './settings';
@@ -11,14 +12,35 @@ import styles from './App.module.css';
 /**
  * The bar across the top of every screen: the way home, the two toggles a family is most likely to want, and the
  * door to the grown-ups area (which is itself behind a press-and-hold, and hidden while a child is in an activity).
+ *
+ * When a family's own home screen opened the game there is one thing more, in the same place on every screen that has
+ * the bar: a picture of a house, which goes back there.
  */
 export function TopBar({ route }: { route: Route }) {
   const settings = useSettings();
   const reducedMotion = useReducedMotion();
   const store = settingsStore();
+  const house = useHouse();
 
   return (
-    <header className={styles.topbar}>
+    <header className={styles.topbar} data-house={house !== null}>
+      {house && (
+        <button
+          type="button"
+          className={styles.house}
+          aria-label={ui.toHouse}
+          data-testid="to-house"
+          onClick={() => {
+            playCue('sail');
+            void goToHouse();
+          }}
+        >
+          <span className={styles.housePicture} />
+          <span className={styles.houseName} aria-hidden="true">
+            {ui.toHouseShort}
+          </span>
+        </button>
+      )}
       <Link
         to={{ name: 'home' }}
         className={styles.brand}

@@ -428,6 +428,45 @@ activity. The second is there for the children who were playing before there was
 that the browser may be too old. The game removes it when it starts; if the game's code cannot be parsed at all,
 it is the only thing that can say so.
 
+### The way back to a family's own home screen
+
+A family may have a home screen on the wall that opens the game: HOMEBASE has a boat that sails here. Another site
+cannot put a button inside this one, so the game has the button, and shows it only when it has been told where it
+leads (`app/house.ts`).
+
+The home screen opens the game at `/#back=<its address>&trip=<a number made up for this trip>`. What follows a `#` is
+never sent to a server. At start-up, before anything is drawn, `arriveFromHouse` reads it, takes it off the address,
+keeps it in `sessionStorage` for the life of the tab, and:
+
+- **begins the visit again.** The door is met whoever played last, and at the home address. (A tab on a wall is
+  never closed: without this, the second child to come would have played as the first.)
+- **shows a house in the bar**, first in the row, on every screen that has the bar. It goes back to `back`, with
+  `#trip=` as it came, and replaces the page in the browser's history.
+- **goes back by itself** once nobody has touched the game for five minutes (`NOBODY_HERE_MS`). Every answer is
+  saved as it is given, so there is nothing to lose.
+
+`readHouse` takes an `https` address, or an `http` one inside a home (`localhost`, a private address, a bare or
+`.local` name), not this site itself, and keeps only the page of it. Anything else is no house, and the game is as
+it is for everyone else. No address is written in the game, and going back is a navigation, not a
+request: the Content-Security-Policy is as it was.
+
+**Telling the house what was played** is off until a grown-up switches it on, in the card "Your home screen" in
+their area (`app/telling.ts`). The card is there only where a home screen has opened the game, or is still told. It
+names the site, because anyone can make a link with a `back` in it: the yes is kept for that one site
+(`training-academy.house.told`, in `localStorage`), and a house on any other is told nothing. While it is on, the
+line at the top of the area no longer says that nothing leaves the device.
+
+What is told goes back in the same way, as `#trip=…&played=<JSON>` (`game/report.ts`):
+
+```
+{ v: 1, players: [{ id, picture, sittings: [[sitting, activity, began, finished, answers, withHelp], …] }] }
+```
+
+The last two weeks, the newest 120 sittings of everyone together, and nobody who has played nothing. No nickname,
+no answer, nor whether one was right. The same sittings are told each time, so a home screen that misses one trip
+has them on the next, and one that keeps them has to know them by their ids. If they cannot be read within a second
+and a half, the child goes home without them.
+
 ## The hub
 
 The hub is the map: Academy Rock, with its lighthouse, and six islands in a sea. Each of the seven is a link:

@@ -77,6 +77,30 @@ export function BrandMark(props: ArtProps) {
   );
 }
 
+/** The family's own house, for the way back to the home screen that opened the game. */
+export function HousePicture(props: ArtProps) {
+  return (
+    <Art viewBox="0 0 64 64" {...props}>
+      <path d="M43 10h7v14h-7z" fill="#c94f3b" />
+      <path d="M12 29h40v25q0 3-3 3H15q-3 0-3-3z" fill="#fff3d6" />
+      <path d="M12 29h40v5H12z" fill="#f0d9a8" />
+      <path d="M32 6 5 30.500q-1.500 2 1 3h52q2.500-1 1-3z" fill="#e8705a" />
+      <path
+        d="M32 6 5 30.500q-1 1.300-.300 2.300L32 12l27.300 20.800q.700-1-.300-2.300z"
+        fill="#c94f3b"
+      />
+      <path d="M26 57V43q0-6 6-6t6 6v14z" fill="#4a90b8" />
+      <circle cx="35" cy="48" r="1.500" fill="#ffd35c" />
+      <rect x="16" y="39" width="7" height="8" rx="1.500" fill="#ffd35c" />
+      <rect x="41" y="39" width="7" height="8" rx="1.500" fill="#ffd35c" />
+      <path
+        d="M32 29.500c-4.500-3-5.500-5-4.500-6.900 1-1.700 3.500-1.600 4.500.400 1-2 3.500-2.100 4.500-.400 1 1.900 0 3.900-4.500 6.900z"
+        fill="#fffaf0"
+      />
+    </Art>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // World emblems
 // ---------------------------------------------------------------------------------------------------------------------

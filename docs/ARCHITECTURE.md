@@ -428,6 +428,28 @@ activity. The second is there for the children who were playing before there was
 that the browser may be too old. The game removes it when it starts; if the game's code cannot be parsed at all,
 it is the only thing that can say so.
 
+### The way back to a family's own home screen
+
+A family may have a home screen on the wall that opens the game: HOMEBASE has a boat that sails here. Another site
+cannot put a button inside this one, so the game has the button, and shows it only when it has been told where it
+leads (`app/house.ts`).
+
+The home screen opens the game at `/#back=<its address>&trip=<a number made up for this trip>`. What follows a `#` is
+never sent to a server. At start-up, before anything is drawn, `arriveFromHouse` reads it, takes it off the address,
+keeps it in `sessionStorage` for the life of the tab, and:
+
+- **begins the visit again.** The door is met whoever played last, and at the home address. (A tab on a wall is
+  never closed: without this, the second child to come would have played as the first.)
+- **shows a house in the bar**, first in the row, on every screen that has the bar. It goes back to `back`, with
+  `#trip=` as it came, and replaces the page in the browser's history.
+- **goes back by itself** once nobody has touched the game for five minutes (`NOBODY_HERE_MS`). Every answer is
+  saved as it is given, so there is nothing to lose.
+
+`readHouse` takes an `https` address, or an `http` one inside a home (`localhost`, a private address, a bare or
+`.local` name), and nothing with a name and password in it, nor this site itself. Anything else is no house, and
+the game is as it is for everyone else. No address is written in the game, and going back is a navigation, not a
+request: the Content-Security-Policy is as it was.
+
 ## The hub
 
 The hub is the map: Academy Rock, with its lighthouse, and six islands in a sea. Each of the seven is a link:

@@ -19,15 +19,16 @@ and says why. "Built" is not "done": nobody has heard any of it and no child has
 [`docs/PROGRESS.md`](docs/PROGRESS.md) sets each brief against what exists. It is built from the plan in
 [`prompt-series/`](prompt-series/README.md).
 
-**Three things to know before relying on it.** No person has listened to any of it: the voice's 736 recordings
-were made by a speech synthesiser and checked by a speech recogniser, and the Music Lab's notes are made by
-arithmetic as they are played and have been checked by nothing with ears. No child and no teacher has seen any
-of it. And not all of it is live: the owner's Vercel deployment serves `main`, which has had the six islands
-since 2026-11-23, since 2026-11-25 the Music Lab with its room to play in, Number Garden's numerals and
-Reading Cove's six later activities (rhyme to a sentence), and since 2026-11-26 the help for a first visit,
-Robot Ridge's three later activities, Memory Forest's two, Inventor Island's shelter with the record a
-grown-up keeps there and its portfolio, Explorer Harbor's globe and its room for making a story; all of
-phase 12 is on an open pull request and reaches the site only when that is merged.
+**Three things to know before relying on it.** As far as is known here, no person has listened to it as it is now:
+the voice's 736 recordings, made again on 2026-12-26 in Harper's voice, were made by a speech synthesiser and
+checked by a speech recogniser, and the Music Lab's notes are made by arithmetic as they are played and have been
+checked by nothing with ears. No child and no teacher has seen any of it. And not all of it may be live: the
+owner's Vercel deployment serves `main`, which has had the six islands since 2026-11-23, since 2026-11-25 the
+Music Lab with its room to play in, Number Garden's numerals and Reading Cove's six later activities (rhyme to a
+sentence), since 2026-11-26 the help for a first visit, Robot Ridge's three later activities, Memory Forest's two,
+Inventor Island's shelter with the record a grown-up keeps there and its portfolio, Explorer Harbor's globe and its
+room for making a story, and since 2026-11-27 phases 12 and 13; what is on an open pull request reaches the site
+only when that is merged.
 [`docs/CONTINUE_HERE.md`](docs/CONTINUE_HERE.md) says exactly what was and was not verified.
 
 ![The home screen: a lighthouse and six small islands in a turquoise sea, each with its name under it, and a small glowing guide in a rowing boat pointing at the one that is open](docs/review/phase-02/hub-3d-1366x768.jpg)

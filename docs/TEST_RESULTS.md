@@ -1243,6 +1243,33 @@ again; what a skill builds on given by its id.
 touches): mended as far as it could be, and its cause not found. With the press left out, the test now fails at
 once where it is ("the answers cannot be chosen"); before, it failed ten seconds later at a Next that never came.
 
+### What the voice, made again, added to the tests, and what the tests found
+
+On 26 December 2026 all 736 recordings were made again, in Harper's voice
+([`scripts/voice/README.md`](../scripts/voice/README.md)). No test was added and none taken away. Two were changed:
+"records who is speaking and what it was made with" (`tests/config/voice.test.ts`) now holds the recordings to Harper,
+to the one Phonon model whose licence allows this use, and to the checksums of both; and the story test holds one
+sentence to its new wording.
+
+**Found by tests that were there already, and put right:**
+
+- **A pause in the middle.** No line may last seven seconds, and no single word or read-along three. One line lasted
+  7.4 seconds, with a pause of 1.3 in it, and one read-along 3.5, because she stopped after "A hen". A silence inside a
+  line is now cut down to seven tenths of a second, and a read-along with a stop in it is not kept.
+- **A finger out of step.** The first word of a read-along must light within a fifth of a second. In one it would have
+  lit after nearly half a second: asked to read slowly, Harper drew out the first "A". The twelve read-alongs are now
+  said at the pace of everything else, twelve times each, and the saying is kept in which the measured beginnings of the
+  words agree best with the ones the recogniser gives.
+- **Three lines heard as something else**, however often they were said: "Paused.", "Yum, yum, yum" and "dug all
+  round". No recording may be heard as other than what it is meant to be. The first two are written a little
+  differently for the voice; the third says "dug all around" now, in the story as well as aloud.
+
+**A fault put back, and caught:** with the list of lines as it was before the story changed, "has a clip for every line
+the game can say, and for nothing else" fails, and names the line.
+
+Twenty-one recordings are now the same, to the byte, as another: ten sentences are said in more than one place, and the
+same words said the same time round are the same recording. The build keeps each once, so 736 recordings are 715 files.
+
 ## Continuous integration
 
 Every push to a pull request, and to `main`, runs thirteen jobs (`.github/workflows/ci.yml`): lint, types, unit
@@ -2763,13 +2790,13 @@ phone 360 pixels wide leaves a page about 264 to 280. `phones.spec.ts` tests bot
 | Script for the first screen                             | 109.9 kB    | 110 kB   |
 | Styles for the first screen                             | 8.2 kB      | 12 kB    |
 | Fonts                                                   | 67.2 kB     | 80 kB    |
-| The hub's pictures (WebP, not gzipped)                  | 284.0 kB    | 330 kB   |
-| 3D hub (on demand)                                      | 260.1 kB    | 290 kB   |
+| The hub's pictures (WebP, not gzipped)                  | 276.5 kB    | 330 kB   |
+| 3D hub (on demand)                                      | 260.2 kB    | 290 kB   |
 | Largest other on-demand part (Explorer Harbor's code)   | 18.2 kB     | 30 kB    |
-| The game: everything but the voice and the content, raw | 2844.1 kB   | 2850 kB  |
+| The game: everything but the voice and the content, raw | 2862.0 kB   | 2870 kB  |
 | The content: seven packs and the atlas, raw             | 716.5 kB    | 900 kB   |
-| The voice: 736 recordings (MP3, not gzipped)            | 9351 kB     | 10500 kB |
-| The largest recording                                   | 38.6 kB     | 60 kB    |
+| The voice: 736 recordings, 715 files (MP3, not gzipped) | 9742 kB     | 10500 kB |
+| The largest recording                                   | 40.8 kB     | 60 kB    |
 
 A world's code is 4.5 to 18.2 kB and its content 5.4 to 12.4 kB, each fetched on entering that world
 (Inventor Island's are 4.5 and 6.0, and its portfolio 1.7, fetched by whoever opens it; Explorer Harbor's
@@ -2789,11 +2816,11 @@ told aloud, in 75 lines of up to two sentences, which are 1453 kB, and the limit
 first load, and neither is fetched by anyone who does not open the room: the reasons are written beside the
 numbers in `scripts/verify-dist.mjs`.
 
-**Two of these are worth watching, and one of them is nearly spent.** The game's own code is 2844.1 kB of
-the 2850 it is allowed: phase 12 brought 48 kB (the choice, the graph, the reasons in words, a sitting's
-clock, a sleeping Glim), and 5.9 kB is left. The parent dashboard of phase 13 will not fit in that; the limit
-will have to be raised on purpose, with the reason beside the number, or room made. The script for the first
-screen is 108.3 kB of the 110 it is allowed (phase 12 added 1.2 kB: what a world's page and the map need to
+**Two of these are worth watching, and both are nearly spent.** The game's own code was 2844.1 kB of the 2850
+it was allowed after phase 12, which brought 48 kB (the choice, the graph, the reasons in words, a sitting's
+clock, a sleeping Glim). The parent dashboard of phase 13 did not fit in what was left, and the limit was raised
+to 2870 on purpose, with the reason beside the number; 8 kB of it is left. The script for the first
+screen is 109.9 kB of the 110 it is allowed (phase 12 added 1.2 kB: what a world's page and the map need to
 ask for the choice, and Glim asleep), and it has grown with every activity: what each world offers, with the grown-ups' words about it, is in it. (Six
 more activities in Reading Cove added a tenth of a kilobyte; the first-visit help added seven tenths, for
 what a player's settings may now hold and for the front door's knowing who is new. "How to play" itself is a
@@ -3235,8 +3262,17 @@ twenty-four since phase 12, which changed what an answer that is already stored 
 | `cbadaa3`, what is live now (pull request #16 merged)        | this tree, with phase 12             | **24 of 24**, the same again from the build the merge made live: four boards of pairs found alone in 12, 12, 15 and 15 turns, stored by the live build with no mark and called "provisionally independent" on its grown-ups' page; after the update the five games that took too many turns carry the mark, the other 16 answers are what they were to the letter, and the page says "guided"                                                                              |
 | `ccaddde`, what was live then (pull request #18 merged)      | `3e9d905`, phase 13 (#20 merged)     | **22 of 24** with the rehearsal as it was; the two that failed asked for a migration, and there was none to make. **24 of 24** with it mended (below)                                                                                                                                                                                                                                                                                                                      |
 | `cbadaa3`, the build before phase 12                         | `3e9d905`, phase 13                  | **23 of 24**, then **24 of 24** once the check of the grown-ups' page counted what the record holds (below); with the migration broken on purpose, **21 of 24**, as it should                                                                                                                                                                                                                                                                                              |
+| `857bce3`, what is live now (pull request #25 merged)        | this tree, with the voice made again | **24 of 24**: nothing that is stored has changed, and no lesson; a tab left open on the old build goes on to its end without the recordings that are gone. In a newer Chromium, 23 (below)                                                                                                                                                                                                                                                                                 |
 
-**The last rows are the updates of 2026-11-27, and they found two faults in the rehearsal, none in the game.**
+**The last row, and a newer browser.** The development machine's own browser is Chromium 159 now, and Playwright's, which
+CI uses, is 153. The newer one no longer knows `browsing-topics`, one of the things this site's `Permissions-Policy`
+header switches off, and remarks on it once for every page, in the build that is live as much as in this one. The check
+that no page of the new build puts anything on the console therefore failed there, and passes in Playwright's own. The
+browser tests ask the same of every page, so every one of them would fail in the newer browser. The header is right as
+it is for the browsers that know the word. When Playwright is brought up to date, that line has to be allowed or the
+word taken out.
+
+**The two rows before it are the updates of 2026-11-27, and they found two faults in the rehearsal, none in the game.**
 The script had been written for the update phase 12 was, which took what is stored from its first version to
 its second, and it asked two things of every rehearsal since: that the live build store a game of pairs found in
 far too many turns with no mark on it, and that the data version go up. From `ccaddde`, which is at the second

@@ -570,7 +570,7 @@ test.describe('Explorer Harbor: make a story', () => {
         await fits(page, 'who');
         const pages = room(page).getByTestId('story-pages');
         const atFirst = await pages.boundingBox();
-        // The story whose last page has the most words of any: a hundred and twenty-three letters and spaces.
+        // The story whose last page has the most words of any: a hundred and twenty-four letters and spaces.
         for (const [turn, id] of LONGEST) {
           await choose(page, press, turn, id);
           if (turn === 'ending') await expect(again(page)).toBeVisible();
@@ -580,7 +580,7 @@ test.describe('Explorer Harbor: make a story', () => {
           expect(await pages.boundingBox(), `the book after ${turn}`).toEqual(atFirst);
         }
         await expect(told(page)).toHaveText(
-          'So a ditch was dug all round a new castle. The next wave filled the ditch, and the castle stood. Rabbit was happy. The end.',
+          'So a ditch was dug all around a new castle. The next wave filled the ditch, and the castle stood. Rabbit was happy. The end.',
         );
         const book = await pages.boundingBox();
         // A page is a picture to look at: never smaller than a hundred and fifty points across.

@@ -25,7 +25,8 @@ interface Clip {
   sha256: string;
   heard: string;
   check: 'matches' | 'in-sentence' | 'differs' | 'made';
-  takes: number;
+  /** Which saying of it this is: the same number is the same saying again. */
+  take: number;
   reviewed: string | null;
   /** For a clip with several things in it to follow: when each begins, in seconds from its start. */
   marks?: number[];
@@ -219,10 +220,15 @@ describe('the voice', () => {
     }
   });
 
-  it('records what it was made with', () => {
+  it('records who is speaking and what it was made with', () => {
+    const checksum = expect.stringMatching(/^[0-9a-f]{64}$/);
     expect(manifest.voice).toMatchObject({
-      model: expect.stringMatching(/\.onnx$/),
-      modelSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+      speaker: 'Harper',
+      speakerSha256: checksum,
+      model: 'model.q8.gguf',
+      modelSha256: checksum,
+      // The other Phonon models are for non-commercial use only: this is the one that may be used here.
+      modelFrom: 'gradium/phonon-31m-en on Hugging Face (Apache-2.0)',
     });
   });
 });

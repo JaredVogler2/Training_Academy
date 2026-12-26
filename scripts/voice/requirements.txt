@@ -1,7 +1,10 @@
 # What scripts/voice/make_voice.py needs. None of this ships with the game: it is used to make the clips, once.
-piper-tts==1.8.0
+ptts==0.10.2
 faster-whisper==1.2.1
 numpy==2.5.5
 scipy==1.18.1
-# For cutting a word at its sounds: lets the synthesiser say which samples belong to which.
-onnx==1.23.2
+# For drawing a sound out.
+pyworld==0.3.5
+# For finding where in a word its sounds are: a synthesiser that knows, and what lets it say so.
+piper-tts==1.9.2
+onnx==1.24.0

@@ -2,8 +2,8 @@ import marksFile from '@/voice/marks/reading-cove.json';
 
 /**
  * Where, in a clip that has several things in it, each one begins: the sounds of a word said slowly, the beats of
- * a word that is clapped, the words of a sentence read aloud. The voice tool writes them down when it makes the
- * clip (src/voice/marks), from what the synthesiser says of its own speech; nothing here listens to anything.
+ * a word that is clapped, the words of a sentence read aloud. The voice tool works them out when it makes the clip,
+ * and writes them down (src/voice/marks); nothing here listens to anything.
  */
 const marks: Readonly<Record<string, readonly number[]>> = marksFile;
 

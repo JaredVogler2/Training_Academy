@@ -40,7 +40,8 @@ const text = {
   wrong: 'Sounds wrong',
   machine: {
     matches: 'A recogniser heard these words.',
-    'in-sentence': 'A recogniser heard this word in a sentence, but not on its own.',
+    'in-sentence':
+      'A recogniser heard the right word in what this was cut from, but not in this clip alone.',
     differs: 'A recogniser heard something else: ',
   },
   person: (date: string | null) =>

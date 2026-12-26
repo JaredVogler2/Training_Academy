@@ -272,9 +272,9 @@ number); the letters that were in their places stay there and the word is said s
 wrongly is not read out: that is asked for, as help.
 
 **Where a sound or a beat begins** is not guessed. A word said slowly, a word in its beats and a sentence read
-aloud each come with marks — when each sound, beat or word begins — which the voice tool writes down from what the
-synthesiser says of its own speech (`src/voice/marks/`, `scripts/voice/make_voice.py`). The finger, the lit place
-and the clap follow those marks. Nobody has checked by ear that they fall where they should.
+aloud each come with marks — when each sound, beat or word begins — which the voice tool works out by laying what the
+voice says against a second synthesiser saying the same, which knows when its own sounds begin (`src/voice/marks/`,
+`scripts/voice/make_voice.py`). The finger, the lit place and the clap follow those marks. Nobody has checked by ear that they fall where they should.
 
 **What is deliberately not here.** No recording of a letter's sound on its own. A synthesiser adds a vowel to a
 consonant said alone, and no machine check can say whether a single sound is right; a wrong model of a sound is

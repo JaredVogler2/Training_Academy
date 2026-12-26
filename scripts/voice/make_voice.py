@@ -14,8 +14,8 @@ What is said comes from these places, and nowhere else:
 A clip is of one of seven kinds:
 
   line    a sentence, said as it is written (but see SAID_AS, for a word the voice gets wrong)
-  read    a sentence read aloud, slowly, as a grown-up reads to a child with a finger under the words. It is told
-          where each word begins
+  read    a sentence read aloud, as a grown-up reads to a child with a finger under the words. It is told where
+          each word begins
   word    one word, cut from the end of a few others (said quite alone, some words come out as other words)
   onset   one word with its first sound drawn out: "sssun"
   slow    one word said slowly, sound running into sound: "mmmaaap". Written with its sounds apart, "m-a-p", and
@@ -100,9 +100,9 @@ CLIPS = ROOT / 'src/assets/voice/en'
 # The voice is Phonon, a small open model: these are its files. Who is speaking is a file of its own.
 MODEL_FILES = ['model.q8.gguf', 'config.json', 'tokenizer.json']
 # How much longer than its habit it takes over its words, in the model's own terms. Its habit is about 190 words a
-# minute; at 0.4 it is unhurried, at about 150. A sentence read for a finger to follow is slower again.
+# minute; at 0.4 it is unhurried, at about 150. Slower than that it is unsteady: a sentence read for a finger to follow
+# was tried at 0.7 and at 1.6, and came with its first word drawn out, or with a stop in the middle.
 LINE_PACE = 0.4
-READ_PACE = 1.6
 # How much one take may differ from the next. A take has a number, and the same number is the same take again.
 LIVELINESS = 0.3
 TAKES = 12
@@ -112,6 +112,8 @@ BITRATE = '48k'
 # in five was heard as another ("mop" as "Mopsin"); as a sentence after a sentence, "Sun." was heard as "Sunday." The
 # voice that measures says the same: the "t" makes sure that it, too, closes its mouth before the word.
 CARRIER = 'The next word is that, {word}.'
+# After a comma this one is somebody being spoken to ("that, man"), and is said with no silence before it to cut it at.
+CARRIERS = {'man': 'The next word is that. {word}.'}
 # The shortest silence that can be the one before the word, in seconds, and how far from where the word should begin.
 PAUSE = 0.06
 NEAR = 0.2
@@ -120,13 +122,31 @@ NEAR = 0.2
 # "mmmaaap". Nothing is made more than a few times as long as it was said. The last is only the quiet put round a word
 # while it is worked on.
 ONSET_LASTS = 0.5
-SLOW_LASTS = {'vowel': 0.42, 'hiss': 0.32, 'voiced': 0.34}
+SLOW_LASTS = {'vowel': 0.32, 'hiss': 0.32, 'voiced': 0.34}
 AT_MOST = 4.0
 EDGE = 0.03
+
+# This speaker's short i is a little open, and before an n it is easily taken for a short e: cut out alone, "tin" was
+# heard as "ten" in every take there was, "pin" mostly as "pen" and "chin" as "chen". In these words the vowel is moved
+# to where the voice before this one had it: what is at the first of each pair of pitches is put at the second (in
+# hertz). Towards its two ends it is moved less and less, for as long as SOFTLY says, so that it still runs into the
+# sounds beside it.
+LIFTED = {'chin', 'pin', 'tin'}
+LIFT = [(590, 480), (2060, 2350), (3900, 3900)]
+SOFTLY = 0.03
 
 # Quieter than this part of a clip's loudest moment is no longer speech: fifty decibels. A soft f or th is
 # forty-five under, and is cut off by asking for more. What the voice leaves between two sentences is sixty under.
 QUIET = 1 / 316
+# Between two sentences this speaker leaves half a second to seven tenths. About one line in thirty has twice that, and a
+# child takes a line for finished when it is not: no silence inside a line is left longer than this, in seconds.
+REST = 0.7
+# A sentence with a finger under its words has nowhere to stop. One take of "A hen on a hut" stopped for a second after
+# the hen; it was heard right, and its words would have lit up at the wrong moments. A take with a silence longer than
+# this inside it, in seconds, is thrown away. (The mouth is closed for a t for up to a fifth of a second.)
+HALT = 0.25
+# The silence put round a clip before it is listened to, in seconds.
+PAD = 0.5
 # The breath between two beats of a word, in seconds.
 BREATH = 0.28
 
@@ -143,9 +163,10 @@ KINDS = {
     'sounds': 'sound',
 }  # fmt: skip
 
-# Words the voice says wrongly as they are written, and how they are written for it instead. Only the voice is given
-# the other spelling: what is shown is the word, and what is heard is held to the word.
-SAID_AS = {'pin': 'pihn', 'igloo': 'iggloo'}
+# What the voice says wrongly as it is written, a word or several, and how it is written for it instead. Only the voice
+# is given the other spelling: what is shown is the line, and what is heard is held to the line. "Paused." was heard as
+# "poused". The three yums were three, and were counted as four or five until they were said closer together.
+SAID_AS = {'Paused.': 'Paused!', 'Yum, yum, yum': 'Yum-yum-yum'}
 
 NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 
@@ -183,7 +204,7 @@ def plain(text):
 def for_the_voice(text):
     """A sentence as the voice is given it: as written, but for the words it says wrongly that way."""
     for word, spelt in SAID_AS.items():
-        text = re.sub(rf'\b{re.escape(word)}\b', spelt, text)
+        text = re.sub(rf'(?<!\w){re.escape(word)}(?!\w)', spelt, text)
     return text
 
 
@@ -248,7 +269,7 @@ class Measure:
     """The synthesiser that knows where its own sounds are. Nothing it says is kept: only the times."""
 
     def __init__(self, path):
-        from piper import PiperVoice, SynthesisConfig
+        from piper_tts import PiperVoice, SynthesisConfig
 
         # Without the `onnx` package it loads all the same and says nothing of where its sounds are.
         self.voice = PiperVoice.load(path, include_alignments=True)
@@ -293,7 +314,7 @@ class Measure:
         A stress mark belongs to the sound after it and a length mark to the vowel before it; vowels that run
         together are one sound, and so are the two letters a "ch" is written with.
         """
-        audio, spans = self.say(CARRIER.format(word=word))
+        audio, spans = self.say(CARRIERS.get(word, CARRIER).format(word=word))
         alone = [phoneme for phoneme in self.voice.phonemize(word)[0] if phoneme not in '.,!? ']
         stop = max(index for index, (phoneme, _, _) in enumerate(spans) if phoneme == '.')
         sounds, stressed = [], None
@@ -391,7 +412,7 @@ def laid_against(known, known_rate, other, other_rate):
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-def drawn_out(audio, rate, sounds, lasts):
+def drawn_out(audio, rate, sounds, lasts, lifted=False):
     """A word with its sounds made to last as long as `lasts` says, in seconds: (audio, where each now begins).
 
     What was said is taken apart, two hundred times a second, into its pitch, its colour and its breath, and put
@@ -399,6 +420,8 @@ def drawn_out(audio, rate, sounds, lasts):
     a sound are left as they were, so that it still runs into the next one; and so is a stop (p, t, k), which is a
     silence and a burst, and cannot be held. Laying the same short pieces of sound down several times over was tried
     first, and turned the creak at the end of a vowel into a rattle.
+
+    With `lifted`, its vowel is moved as well, as LIFT says.
     """
     import pyworld
 
@@ -406,6 +429,17 @@ def drawn_out(audio, rate, sounds, lasts):
     pitch, moments = pyworld.harvest(sound, rate)
     colour = np.log(pyworld.cheaptrick(sound, pitch, moments, rate))
     breath = pyworld.d4c(sound, pitch, moments, rate)
+
+    if lifted:
+        hertz = np.linspace(0, rate / 2, colour.shape[1])
+        here, there = zip((0, 0), *LIFT, (rate / 2, rate / 2))
+        away = np.interp(hertz, there, here) - hertz
+        for _, start, end, what in sounds:
+            if what == 'vowel':
+                inside = np.minimum(moments - EDGE - start, end - moments + EDGE)
+                for index in np.nonzero(inside > -SOFTLY)[0]:
+                    from_where = hertz + away * min(1, 1 + inside[index] / SOFTLY)
+                    colour[index] = np.interp(from_where, hertz, colour[index])
 
     # Which moment of the old is heard at which moment of the new.
     old, new, starts = [0.0, EDGE], [0.0, EDGE], []
@@ -462,19 +496,28 @@ class Studio:
         self.voice.set_conditions({'duration_delta': str(pace)})
         return self.voice.synth(text, voice='speaker', seed=take, temperature=LIVELINESS)
 
-    def heard(self, audio, pad=0.5):
-        """What the recogniser hears."""
+    def listened_to(self, audio, **how):
+        """What the recogniser makes of a recording, with some silence put round it: it hears the ends better so."""
         step = gcd(HEARD_AT, self.rate)
         sound = resample_poly(audio, HEARD_AT // step, self.rate // step).astype(np.float32)
-        silence = np.zeros(int(HEARD_AT * pad), dtype=np.float32)
+        silence = np.zeros(int(HEARD_AT * PAD), dtype=np.float32)
         segments, _ = self.listener.transcribe(
             np.concatenate([silence, sound, silence]),
             language='en',
             beam_size=5,
             condition_on_previous_text=False,
-            without_timestamps=True,
+            **how,
         )
-        return plain(' '.join(segment.text for segment in segments))
+        return list(segments)
+
+    def heard(self, audio):
+        """What the recogniser hears."""
+        return plain(' '.join(segment.text for segment in self.listened_to(audio, without_timestamps=True)))
+
+    def heard_at(self, audio):
+        """When the recogniser hears each word begin, in seconds: a rough opinion, a tenth or two out."""
+        segments = self.listened_to(audio, word_timestamps=True)
+        return [word.start - PAD for segment in segments for word in segment.words]
 
     @staticmethod
     def same_word(heard, word):
@@ -514,10 +557,25 @@ class Studio:
         begin, end = self.ends(audio)
         return self.levelled(self.faded(audio[begin:end]))
 
+    def silences(self, audio):
+        """Where nothing is said between the first sound and the last: (begin, end), in samples."""
+        spells = spells_of(audio, self.rate)
+        return [(before[1], after[0]) for before, after in zip(spells, spells[1:])]
+
+    def rested(self, audio):
+        """With every silence inside it that is longer than a rest cut down to one, out of its middle."""
+        rest = int(self.rate * REST)
+        pieces, at = [], 0
+        for begin, end in self.silences(audio):
+            if end - begin > rest:
+                pieces.append(audio[at : begin + rest // 2])
+                at = end - (rest - rest // 2)
+        return np.concatenate([*pieces, audio[at:]])
+
     def sentence(self, text, takes):
         """The first of a few takes that is heard right; failing that, the last one."""
         for take in takes:
-            clip = self.finished(self.say(for_the_voice(text), LINE_PACE, take))
+            clip = self.finished(self.rested(self.say(for_the_voice(text), LINE_PACE, take)))
             heard = self.heard(clip)
             check = 'matches' if same_words(heard, plain(text)) else 'differs'
             if check == 'matches':
@@ -525,16 +583,31 @@ class Studio:
         return clip, heard, check, take
 
     def read(self, text, takes):
-        """A sentence read aloud slowly, and where in it each of its words begins."""
+        """A sentence read aloud, and where in it each of its words begins.
+
+        Two things have an opinion of when a word begins: the voice that measures, and the recogniser. They come by it
+        in different ways, and where they are far apart one of them is wrong. So every take is made, and of those that
+        are heard right and do not stop half way the one is kept in which the two are nearest each other.
+        """
         known, starts = self.measure.words(text)
+        best, least = None, None
         for take in takes:
-            clip = self.finished(self.say(for_the_voice(text), READ_PACE, take))
+            clip = self.finished(self.say(for_the_voice(text), LINE_PACE, take))
+            if any(end - begin > HALT * self.rate for begin, end in self.silences(clip)):
+                continue
             heard = self.heard(clip)
             check = 'matches' if same_words(heard, plain(text)) else 'differs'
-            if check == 'matches':
-                break
-        there = laid_against(known, self.measure.rate, clip, self.rate)
-        return clip, heard or '(nothing)', check, take, [round(there(start), 2) for start in starts]
+            there = laid_against(known, self.measure.rate, clip, self.rate)
+            marks, times = [there(start) for start in starts], self.heard_at(clip)
+            # Of the first word the recogniser says only that it is the first; how soon it comes is known without it.
+            apart = [marks[0], *(abs(mark - time) for mark, time in zip(marks[1:], times[1:]))]
+            fault = (check != 'matches', max(apart) if len(times) == len(marks) else 9.0)
+            if best is None or fault < least:
+                best = clip, heard or '(nothing)', check, take, [round(mark, 2) for mark in marks]
+                least = fault
+        if best is None:
+            raise NotMade('it was never read without a stop in the middle of it.')
+        return best
 
     def alone(self, word, take):
         """A word said at the end of the carrier: (the word, cut out; the sounds in it; all that was said).
@@ -543,7 +616,7 @@ class Studio:
         is). The word begins where the silence before it ends, which for a soft s or f is well before a synthesiser
         would say it does. `None` when there is no silence there to cut it at.
         """
-        audio = self.say(CARRIER.format(word=for_the_voice(word)), LINE_PACE, take)
+        audio = self.say(CARRIERS.get(word, CARRIER).format(word=for_the_voice(word)), LINE_PACE, take)
         known, sounds = self.measure.word(word)
         there = laid_against(known, self.measure.rate, audio, self.rate)
         starts = [there(start) for _, start, _ in sounds]
@@ -596,6 +669,8 @@ class Studio:
 
     def word(self, text, takes):
         def make(cut, sounds):
+            if text in LIFTED:
+                cut, _ = drawn_out(cut, self.rate, sounds, [0] * len(sounds), lifted=True)
             clip = self.levelled(self.faded(cut))
             return clip, clip
 
@@ -615,16 +690,18 @@ class Studio:
 
     def slow(self, text, takes):
         """A word said slowly, written "m-a-p", and where in it each of its sounds begins."""
+        word = text.replace('-', '')
 
         def make(cut, sounds):
             if len(sounds) != text.count('-') + 1:
                 said = ' '.join(sound[0] for sound in sounds)
                 raise NotMade(f'"{text}" is written as {text.count("-") + 1} sounds; the measuring voice says: {said}')
-            clip, starts = drawn_out(cut, self.rate, sounds, [SLOW_LASTS.get(sound[3], 0) for sound in sounds])
+            lasts = [SLOW_LASTS.get(sound[3], 0) for sound in sounds]
+            clip, starts = drawn_out(cut, self.rate, sounds, lasts, lifted=word in LIFTED)
             clip = self.levelled(self.faded(clip))
             return clip, clip, [round(start, 2) for start in starts]
 
-        return self.best_of(text.replace('-', ''), takes, make)
+        return self.best_of(word, takes, make)
 
     def beats(self, text, takes):
         """A word said in its beats, written "el-e-phant": the word as it is said, with a breath where each ends.
@@ -810,7 +887,7 @@ def main():
         'speakerSha256': sha256(speaker),
         'speakerFrom': 'gradium/phonon-voices on Hugging Face (Apache-2.0); no recording of a real person, it says',
         'settings': {
-            'linePace': LINE_PACE, 'readPace': READ_PACE, 'liveliness': LIVELINESS, 'carrier': CARRIER,
+            'linePace': LINE_PACE, 'liveliness': LIVELINESS, 'carrier': CARRIER,
         },  # fmt: skip
         'format': f'MP3, mono, {BITRATE}',
         'measuredWith': f'piper-tts {version("piper-tts")}, voice {measure.name}: when a sound begins; it is not heard',

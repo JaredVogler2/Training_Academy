@@ -55,18 +55,21 @@ where this was built, and Wikidata could not either.)
 ## Made here, with tools and a voice model from elsewhere
 
 The voice is 736 recordings that this project made and owns. They were made with other people's tools and with a
-voice model that this project did not train. None of the tools or the model is shipped; the recordings are.
+voice model that this project did not train. None of the tools or the models is shipped; the recordings are.
 
-| What was used                          | Where it comes from                                                                                                | Licence, as far as it was read                                                                              | Used for                                                                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| piper-tts 1.8.0                        | PyPI                                                                                                               | GPL-3.0. A tool run on a desk; no part of it is in the game                                                 | saying each line                                                                                                                                    |
-| the voice model `en_US-kristin-medium` | `rhasspy/piper-voices` on Hugging Face; SHA-256 `5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4` | The repository is MIT. The model's card says it was trained on LibriVox recordings, which are public domain | the voice itself                                                                                                                                    |
-| onnx 1.23.2                            | PyPI                                                                                                               | Apache-2.0. A tool run on a desk; no part of it is in the game                                              | letting the synthesiser say which of its samples are which sound, so that a word can be cut into its beats and a clip marked where its sounds begin |
-| faster-whisper, model `small.en`       | PyPI; `Systran/faster-whisper-small.en`                                                                            | MIT                                                                                                         | listening to each clip, as a check                                                                                                                  |
-| ffmpeg, with `libmp3lame`              | the operating system's package                                                                                     | LGPL / GPL. A tool                                                                                          | encoding each clip as MP3                                                                                                                           |
+| What was used                                               | Where it comes from                                                                                                                                                               | Licence, as far as it was read                                                                                                                                             | Used for                                                                                                                                                    |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the voice model Phonon 31M, English, in 8 bits              | `gradium/phonon-31m-en` on Hugging Face: `model.q8.gguf`, SHA-256 `a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae`, with its `config.json` and `tokenizer.json` | Apache-2.0. (The other Phonon models are for non-commercial use only. None of them was used)                                                                               | the voice itself                                                                                                                                            |
+| the speaker Harper                                          | `gradium/phonon-voices` on Hugging Face: `en/Harper.safetensors`, SHA-256 `6b3da6e2d796a20c51af892c482bd6509fb88267a221aff83c870843dee2a123`                                      | Apache-2.0. The catalogue says of all its voices: "Every catalog voice was made with Voice Design. None is a recording of a real person."                                  | who is speaking                                                                                                                                             |
+| ptts 0.10.2                                                 | PyPI                                                                                                                                                                              | MIT or Apache-2.0. A tool run on a desk; no part of it is in the game                                                                                                      | saying each line                                                                                                                                            |
+| piper-tts 1.9.2, and the voice model `en_US-kristin-medium` | PyPI; `rhasspy/piper-voices` on Hugging Face, SHA-256 `5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4`                                                          | The tool is GPL-3.0; no part of it is in the game. The models' repository is MIT, and the model's card says it was trained on LibriVox recordings, which are public domain | saying a word or a sentence once more, to find out when each of its sounds begins. **Not heard in the game.** (It was the game's voice until December 2026) |
+| onnx 1.24.0                                                 | PyPI                                                                                                                                                                              | Apache-2.0. A tool run on a desk; no part of it is in the game                                                                                                             | letting that second synthesiser say which of its samples are which sound                                                                                    |
+| pyworld 0.3.5                                               | PyPI                                                                                                                                                                              | MIT. A tool run on a desk; no part of it is in the game                                                                                                                    | drawing a sound out                                                                                                                                         |
+| faster-whisper 1.2.1, model `small.en`                      | PyPI; `Systran/faster-whisper-small.en`                                                                                                                                           | MIT                                                                                                                                                                        | listening to each clip, as a check                                                                                                                          |
+| ffmpeg, with `libmp3lame`                                   | the operating system's package                                                                                                                                                    | LGPL / GPL. A tool                                                                                                                                                         | encoding each clip as MP3                                                                                                                                   |
 
-**What has not been checked.** I read the repository's licence file and the model's card, and no further. Nobody
-with legal training has confirmed that a voice synthesised from this model may be shipped in a product for
+**What has not been checked.** I read the licences, the two models' pages and the voice catalogue's, and no further.
+Nobody with legal training has confirmed that a voice synthesised from this model may be shipped in a product for
 children, or that the model's own training left it free of any other claim. That should be settled before a public
 release (Phase 14). If the answer is no, or if a person is to record the voice instead, every line that needs
 replacing is in one list: `src/voice/manifest.json`.
@@ -241,31 +244,45 @@ run it; it needs tools the game does not ship and CI does not install).
   with. Nothing else is ever said. (The newest is one of the lines every activity shares, made for phase 12:
   "That was good playing. Time for a rest.", said once at the end of an activity when a sitting of the length
   a grown-up chose has been played. It was made as every line is and heard by the recogniser as written.)
+- **Whose voice it is.** Harper's: one of the voices published for Phonon, a small open model. The owner asked for
+  "the best available capability out there that's free to use", and on 26 December 2026 chose Harper for this game
+  and for HOMEBASE, whose Tock speaks with it too. Every recording was made again; none of the older voice is left.
 - **How each is made.** A sentence is said and trimmed. A single word is said at the end of a carrier sentence
   and cut out, because a synthesiser says a word alone badly. A drawn-out first sound and a slow word are made
-  from the same word. A word in its beats is the word cut where the synthesiser says its sounds are, with a
-  breath put between the pieces. Six sounds for Reading Cove's listening games (a drum, a bell, a shaker, a
+  from the same word, by a vocoder that goes through the middle of a sound more slowly. A word in its beats is
+  the word cut where its sounds are, with a breath put between the pieces. Six sounds for Reading Cove's listening games (a drum, a bell, a shaker, a
   whistle, a bird, a clock) are a few lines of arithmetic each. Every clip is brought to one loudness and
   encoded as mono MP3.
 - **Marks.** A slow word, a word in beats and a sentence read aloud each come with the moments their sounds,
   beats or words begin (`marks` in the manifest; `src/voice/marks/<world>.json` for the game), so that a place
-  can light, a clap can pop and a finger can move in time with what is said. They are the synthesiser's own
-  account of its speech. A word is cut in the silence before it and not where that account says it begins,
-  because a soft first sound starts earlier than it says: "ship" cut there was heard as "chip".
+  can light, a clap can pop and a finger can move in time with what is said. This voice does not know when its
+  own sounds begin. A second synthesiser does: it says the same words, the two sayings are laid against each
+  other, and its times are carried across. Tried on two voices that both know the answer, that was about 20
+  milliseconds out in the middle of the range, and within 60 nine times in ten. A word is cut in the silence
+  before it and not where that account says it begins, because a soft first sound starts earlier than it says:
+  "ship" cut there was heard as "chip".
 - **How each is checked.** A speech recogniser listens to every spoken clip, and what it heard is written into
   `src/voice/manifest.json` beside what was meant: `matches`; `in-sentence` for a single word that was
-  recognised in its carrier sentence and not when cut out (14 of them); `made` for the six sounds. A word in
+  recognised in its carrier sentence and not when cut out (5 of them); `made` for the six sounds. A word in
   its beats is listened to before the breaths go in (with them a recogniser hears three short words, or
   none), so `matches` says of it that the right word was cut up, and nothing about where. A line heard
-  as other words is reworded and made again; none is shipped. One word is helped and not reworded: the
-  synthesiser said "Uluru" as something the recogniser wrote down as "uru", "urul" or "bulru" in thirteen takes
-  of fifteen, and is given it spelt "Oolooroo", which it says as "uluru" in eight of nine (`SAID_AS`, in the
-  script). What is shown is the word, and what is heard is still held to the word. `npm test` fails if a clip
-  is missing, stale, left over, changed since it was made, or heard differently.
+  as other words is helped or reworded, and made again; none is shipped. Two lines are helped with a spelling
+  that only the voice is given (`SAID_AS`, in the script): "Paused." was heard as "poused" until it had an
+  exclamation mark, and of "Yum, yum, yum!" the recogniser counted four. One is reworded: "dug all round" was
+  heard as "all around" in every take there was, and "all around" is what it says now. Three words are helped
+  after they are said (`LIFTED`): this speaker's short i before an n is near a short e, and in "chin", "pin" and
+  "tin" the vowel is moved to where the voice before this one had it. "Chin" and "pin" are heard rightly since;
+  "tin" is still taken for "ten" when it is cut out alone, and is one to listen to. What is shown is the word,
+  and what is heard is still held to the word. `npm test` fails if a clip is missing, stale, left over, changed
+  since it was made, or heard differently.
+- **What the recogniser does not notice, and the script looks for.** It writes down words, and says nothing of the
+  time between them. About one line in thirty came with a silence of a second or more between its two sentences,
+  long enough for a child to think it over; it is cut down to seven tenths. A sentence read for a finger to
+  follow that stops half way ("A hen … on a hut.") is thrown away and said again.
 - **What that is worth.** It catches a wrong word, a cut-off ending, noise. It says nothing about whether a clip
   sounds clear, natural or kind. **No person has listened to any of the 736**, and nobody has checked a mark against the sound it marks. Each has `reviewed: null` in the
   manifest, and the grown-ups' area lists them all to be played and marked.
-- **Size.** 736 clips, 9.1 MB in all, the largest under 60 kB; budgets in `scripts/verify-dist.mjs`. A clip is
+- **Size.** 736 clips, 9.7 MB in all, the largest under 60 kB; budgets in `scripts/verify-dist.mjs`. A clip is
   fetched the first time its line is wanted, never with the first screen.
 
 No recording of a real person is in the game. If one is ever added, it needs that person's written consent on

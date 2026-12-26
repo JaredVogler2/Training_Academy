@@ -1,17 +1,18 @@
 # Quality report
 
-This file has thirteen parts. The first is the review of what chooses the next thing to play, and of what
-the record can be trusted to say (phase 12). The second is the review of Explorer Harbor's room for making a
-story (the second half of the rest of phase 10). The third is the review of Explorer Harbor's globe: the seven
-big lands and fifteen famous places (the first half). The fourth is the review of Inventor Island's shelter, of
-the record a grown-up keeps and of the portfolio (the rest of phase 09). The fifth is the review of Memory
-Forest's two later activities (the rest of phase 08). The sixth is the review of Robot Ridge's three later
-activities (the rest of phase 07). The seventh is the review of the help for a first visit (the rest of phase
-04). The eighth is the review of Reading Cove's later activities, from rhyme to a sentence (the second half of
-phase 05). The ninth is the review of Number Garden's later activities, the ones that bring numerals in (the
-second half of phase 06). The tenth is the review of the Music Lab (phase 11). The eleventh is the review of
-the six worlds and the voice (phases 04 to 10). The twelfth is Phase 03's review of what Phase 03 built. The
-thirteenth is Phase 02's report on the home screen, kept as it was written, because it is still the assessment
+This file has fourteen parts. The first is about the voice, which was made again in December 2026, with
+another speaker. The second is the review of what chooses the next thing to play, and of what the record can
+be trusted to say (phase 12). The third is the review of Explorer Harbor's room for making a story (the second
+half of the rest of phase 10). The fourth is the review of Explorer Harbor's globe: the seven big lands and
+fifteen famous places (the first half). The fifth is the review of Inventor Island's shelter, of the record a
+grown-up keeps and of the portfolio (the rest of phase 09). The sixth is the review of Memory Forest's two
+later activities (the rest of phase 08). The seventh is the review of Robot Ridge's three later activities
+(the rest of phase 07). The eighth is the review of the help for a first visit (the rest of phase 04). The
+ninth is the review of Reading Cove's later activities, from rhyme to a sentence (the second half of phase
+05). The tenth is the review of Number Garden's later activities, the ones that bring numerals in (the second
+half of phase 06). The eleventh is the review of the Music Lab (phase 11). The twelfth is the review of the
+six worlds and the voice (phases 04 to 10). The thirteenth is Phase 03's review of what Phase 03 built. The
+fourteenth is Phase 02's report on the home screen, kept as it was written, because it is still the assessment
 of the hub.
 
 All are written to be useful to whoever works on this next, not to make the build look good. The ratings are my own
@@ -19,6 +20,65 @@ reading of screenshots and of the running game in headless Chromium. Nobody else
 played it, **no person has listened to the voice**, and it has never run on a real graphics card. The owner has
 opened the live site (Phase 03) on an iPhone; nothing in this file comes from a device. The standard it is rated
 against is `docs/ART_DIRECTION.md`.
+
+## The voice, made again (2026-12-26): Harper
+
+### Summary
+
+Every recording in the game was made again, in another voice. What is said is what was said before, but for one word
+("dug all round a new castle" is "all around" now), and it is said at the same moments; who says it has changed. The
+owner had asked for "the best available capability out there that's free to use", and chose Harper, one of the voices
+published for a small open model, both for this game and for HOMEBASE. A child who sails from the one to the other
+hears the same voice at both ends.
+
+**My reading: a machine finds its words a little clearer than before, and whether it is a pleasure to listen to is for
+ears to say.** Of the 736 clips, 725 are heard as their words when they are played alone (716 before), and
+5 single words are recognised in their sentence and not alone (14 before). **No person had listened to the new
+recordings when this was written.** The first three to listen to are "tin", "pin" and "chin".
+
+### How it was made, which bears on how far to trust it
+
+The voice before this one knew when each of its own sounds began, and everything the game follows on the screen
+rested on that: the place that lights, the clap that pops, the finger under the words. This voice does not know. So
+the voice before says each of those things too, and is not heard: the two sayings are laid against each other, and
+its times are carried across. On two voices that both know the answer this was about 20 milliseconds out in the
+middle of the range, and within 60 nine times in ten. On Harper's own it can be checked only roughly, by a recogniser
+that is a tenth or two of a second out itself, and that was done for the sentences read aloud and for nothing else.
+
+Each thing is said up to twelve times, and the first saying that a speech recogniser writes down as what was meant is
+kept. That finds a wrong word, a cut-off ending and noise, and nothing else.
+
+A machine could say little about which voice to choose. Two programs that score how natural speech sounds put the old
+voice in among thirty-four of the new ones. A recogniser could say which was easiest to tell words apart in: of eight
+American women's voices, tried on 21 words that are easily taken for others, Harper was among the clearest, with 80 in
+a hundred heard right (61 for Hadley, the voice HOMEBASE had for a day). The owner chose her for both apps.
+
+### Seen — cause — fix
+
+| Seen                                                                                         | Cause                                                                                                                                                                                      | Fix                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Ship", said slowly, heard as "chef" and as "shep"                                           | Its vowel was held for 0.42 seconds, as it had been for the voice before. This voice's short i does not stay an i for so long                                                              | Vowels are held for 0.32 seconds. "Ship" was heard as "ship" at every length tried from 0.22 to 0.34                                                                                                                                                              |
+| "Tin" heard as "ten" in every saying of it, "pin" mostly as "pen", "chin" as "chen"          | This voice's short i is a little open, and before an n it is easily taken for a short e                                                                                                    | In those three words the vowel is moved to where the voice before had it. "Pin" and "chin" are now heard as themselves. "Tin" is not (below)                                                                                                                      |
+| In "A hat on a cat." the finger would have been under "hat" half a second before it was said | The sentences to read along with were asked for slowly, and at that pace the voice drew out the first "A", or stopped half way; the two sayings could not be laid against each other there | They are said at the pace of every other line, twelve times each, and the saying is kept in which the marks and the recogniser agree best on when each word begins. A test that was here already found it: the first word has to begin within a fifth of a second |
+| In about one line of thirty, a silence of a second or more between its two sentences         | The voice does that now and then. The recogniser said nothing of it: it writes down words, and not the time between them                                                                   | Cut down to seven tenths of a second, out of the middle of the silence                                                                                                                                                                                            |
+| "Paused." heard as "poused", and "Yum, yum, yum!" as four yums or five, take after take      | There were three yums, each in two halves. The other is not known                                                                                                                          | They are given to the voice as "Paused!" and "Yum-yum-yum!". What is shown has not changed                                                                                                                                                                        |
+| "Dug all round a new castle" heard as "all around", take after take                          | Perhaps what it said, perhaps what the recogniser expects                                                                                                                                  | The line says "all around" now, on the page too                                                                                                                                                                                                                   |
+| "Man" could not be cut out of its sentence                                                   | After a comma it was said as if to somebody ("that, man"), with no silence before it                                                                                                       | It is said after a full stop                                                                                                                                                                                                                                      |
+
+### What is not right yet, or not known
+
+1. **Nobody has listened.** Whether this voice is clearer, kinder or easier to follow than the one before is not
+   known. The grown-ups' area lists every recording to be played and marked.
+2. **"Tin" is not clear enough to teach with, as far as a machine can tell.** Cut out alone, the recogniser still
+   writes "ten". So it did of the voice before; it is no worse, and no better. A child has the picture of a tin to
+   go by, but in Reading Cove it is the sound that is being taught. If it sounds like "ten" to a person, the word
+   should leave the lesson.
+3. **Three words are not heard as themselves with their first sound drawn out:** "hut" (heard as "hot"), "olive" and
+   "igloo". The first two were heard rightly in the voice before.
+4. **Where the marks fall is a measurement carried across from another voice.** A light that comes a moment early or
+   late would not be found by any test here.
+5. **What was weak about the lessons is as weak as it was.** No letter's sound is taught by itself, and no teacher
+   has heard a slow word and said whether it is slow in the right way.
 
 ## Phase 12 (2026-11-26): what Play offers next, and what the record can be trusted to say
 

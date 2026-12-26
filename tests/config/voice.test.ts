@@ -223,7 +223,7 @@ describe('the voice', () => {
   it('records who is speaking and what it was made with', () => {
     const checksum = expect.stringMatching(/^[0-9a-f]{64}$/);
     expect(manifest.voice).toMatchObject({
-      speaker: 'Hadley',
+      speaker: 'Harper',
       speakerSha256: checksum,
       model: 'model.q8.gguf',
       modelSha256: checksum,

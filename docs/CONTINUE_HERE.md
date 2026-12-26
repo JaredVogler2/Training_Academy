@@ -32,6 +32,12 @@ devices that have not been made. All of it is unheard, and no child has played.*
   without those switches. `docs/TEST_RESULTS.md` → _Runs 69 and 70_ and _Runs 71 and 72_.
 - **What is on the pull request that is open**, and not on `main`: these documents, brought up to date with runs
   71 and 72 and the merge of #22. Nothing else.
+- **Since the lines above were written:** that pull request
+  ([#23](https://github.com/JaredVogler2/Training_Academy/pull/23)),
+  [#24](https://github.com/JaredVogler2/Training_Academy/pull/24) (covered prompts can be heard again; the calm-motion
+  hints are back) and [#25](https://github.com/JaredVogler2/Training_Academy/pull/25) (a way back to HOMEBASE, and
+  telling it what was played once a grown-up says so) are merged: `main` is `857bce3`, of 2026-12-22. On the branch
+  this is written on: the voice, made again (2026-12-26). Nothing else.
 - **The owner's instruction for this stretch of work** (2026-11-25): build all that is left, in the order
   recommended, and the owner will review all of it at once, sounds included, when it is complete. The order:
   the Music Lab; numerals and the number line in Number Garden; rhyme, syllables, letter pairs and sentences in
@@ -46,7 +52,10 @@ opinion of the words and nothing more — and it also plays notes, which are mad
 they sound and which no ear has checked at all. The briefs call the accuracy of the audio a release gate. That
 gate has not been passed, and it matters more with each world: three of the Music Lab's activities are nothing
 but listening, and in Reading Cove a word is now cut into its beats, and a place lights and a finger moves in
-time with what is said, at moments the synthesiser gives for its own speech and nobody has checked by ear.
+time with what is said, at moments worked out by a machine that nobody has checked by ear.
+
+The voice itself is new: on 26 December 2026 the owner chose Harper for this game and for HOMEBASE, and all 736
+recordings were made again ("New with the voice", below). As far as is known here, no person has listened to these.
 
 What to do about the voice is already in the game: **Grown-ups → _The voice: listen to every recording_** plays
 each clip beside what it should say and lets it be marked as sounding right or wrong. For the notes there is no
@@ -147,10 +156,12 @@ answer is right. Everything is saved on the device.
   tapping and from arithmetic. Whether a four-year-old who is keeping the beat passes, and one who is not does
   not, is not known.
 - **Whether what is shown comes when it is said.** In Reading Cove a clap, a lit place and a finger follow
-  moments written down with each recording. They are the synthesiser's account of its own speech. Where a word
-  is cut into its beats has been checked by nothing: the recogniser hears the word before it is cut.
-- **Whether a synthesised voice's vowels are clear enough to rhyme by.** The recogniser took its "hut" for
-  "hot" and its "tin" for "ten" when each was cut out alone.
+  moments written down with each recording. They are carried across from a second synthesiser, which knows when
+  its own sounds begin, by laying the two sayings against each other. Where a word is cut into its beats has been
+  checked by nothing: the recogniser hears the word before it is cut.
+- **Whether a synthesised voice's vowels are clear enough to rhyme by.** The recogniser took its "tin" for
+  "ten" when it was cut out alone, and its "hut" for "hot" when the h was drawn out. "Tin", "pin" and "chin"
+  have had their vowel moved by a program, and are the first three to listen to.
 - **The numerals' shapes, and whether a wrong answer counted out is a help.** The numerals are drawn here, in
   one school's hand (an open 4, a 7 with no bar, a 9 with a straight stick); a child taught another will meet
   two. And every wrong answer in the new Number Garden activities is answered by counting it, which takes
@@ -361,6 +372,25 @@ A unit test fails until this is done, whenever anything under `src/render/hub3d/
 - **A test of where things are must be on the screen where it could go wrong.** Four bars stand in a row on a
   desktop whatever is done with them; the test of the row is the one on a phone.
 
+**New with the voice (December 2026)**
+
+- **The voice is Harper**, one of those published for Phonon, a small open model. The owner chose it, for this game
+  and for HOMEBASE, whose Tock has the same voice. It is not open again unless they open it. What is said has changed
+  by one word, in one story ("dug all round" is "dug all around"); `scripts/voice/README.md` says how a line is made, and `docs/ASSETS.md` where everything is from.
+- **A machine cannot tell you which voice is nicer.** Two programs that score how natural speech sounds were tried on
+  the old voice and on thirty-four of the new ones, and put the old one in among them. People have compared Phonon
+  with other free models without being told which was which (HOMEBASE's `docs/research/PROVIDER-FACTS.md` §8 has the
+  figures; the old voice is not in them). A voice is chosen by ear.
+- **The voice that speaks does not know when its own sounds begin**, and the one that knows is not heard. It says the
+  same words, and the two sayings are laid against each other (`laid_against`). Everything that is followed on the
+  screen rests on that.
+- **A take has a number, and the same number is the same take again**, on the same versions of the tools. The
+  manifest writes it down, so `--again` can go on from the one after.
+- **A vowel held too long is another vowel.** Held for 0.42 s, this voice's "ship" was heard as "chef" and "shep"; for
+  up to 0.34 s, as "ship". `SLOW_LASTS` is what it is for that reason.
+- **This voice's short i is a little open** before an n: "tin" was heard as "ten". In three words it is moved
+  (`LIFTED`, in the script). If the speaker is ever changed again, take that table out first, and `SAID_AS` with it.
+
 **New with phase 12**
 
 - **What Play offers is worked out by `advise`** (`src/engine/recommend.ts`) from three things: every answer
@@ -484,7 +514,8 @@ A unit test fails until this is done, whenever anything under `src/render/hub3d/
   (`node scripts/atlas/make_atlas.mjs <the file>`, then Prettier); `docs/ASSETS.md` has the file's checksum.
 - **A word the voice says wrongly can be spelt for the voice alone** (`SAID_AS` in
   `scripts/voice/make_voice.py`). What is shown is the word, and the recogniser's check is still held to the
-  word as written. Try a spelling by itself, several takes, before making a line with it.
+  word as written. Try a spelling by itself, several takes, before making a line with it. A spelling is for one
+  voice: with another speaker, start from none and find out what that one says wrongly.
 - **A press that takes long to come back can outlast what the test meant to see.** A test pressed a button
   and then looked for a state that lasts a second; on a slow runner the press took five. Hold the clock
   before the step begins, and move it on from the test (`holdClock`, `watchFor`).
@@ -555,9 +586,10 @@ A unit test fails until this is done, whenever anything under `src/render/hub3d/
 
 **New with Reading Cove's later activities**
 
-- **The synthesiser knows where its own sounds are, and will say.** Loaded with `include_alignments=True` (which
-  needs the `onnx` package beside it) it gives, for a sentence, how many samples each sound of it took. The
-  voice tool uses that to cut a word into its beats, and to write down when each sound of a slow word and each
+- **A synthesiser can know where its own sounds are, and say.** Piper, loaded with `include_alignments=True`
+  (which needs the `onnx` package beside it), gives, for a sentence, how many samples each sound of it took. (It
+  was the game's voice when this was written. The voice since December 2026 cannot say this of itself; Piper is
+  still asked, and its answer is carried across.) The voice tool uses that to cut a word into its beats, and to write down when each sound of a slow word and each
   word of a sentence begins: three kinds of clip (`beats`, `slow` written "m-a-p", `read`) with **marks**, kept
   in the manifest and given to the game in `src/voice/marks/<world>.json`.
 - **A word is cut in the silence before it, not where the synthesiser says it begins.** A sound that starts
@@ -680,8 +712,9 @@ A unit test fails until this is done, whenever anything under `src/render/hub3d/
 
 **Open questions for the owner**
 
-- What did the voice sound like, and which recordings are wrong?
-- Is a synthesised voice acceptable to ship, or should a person record it? (The lines are all in one manifest.)
+- How does Harper sound in the game, and which recordings are wrong?
+- Is a synthesised voice acceptable to ship to families other than your own, or should a person record it? (The
+  lines are all in one manifest.)
 - What happened when a child played?
 - Who reviews the phonics content? Reading Cove teaches letters through key words and records no sound on its
   own; a reading teacher may want it otherwise.

@@ -397,7 +397,7 @@ the briefs ask for (`docs/QUALITY_REPORT.md`).
 
 ## The voice
 
-Added in Phase 04. One voice, a woman's, warm and unhurried, speaking in short sentences a four-year-old would
+Added in Phase 04, and given to another speaker, Harper, in December 2026. One voice, a woman's, warm and unhurried, speaking in short sentences a four-year-old would
 say: "Which flag is on the water?", "Not quite. Which one comes first?". It says what is asked, says what was
 right about a right answer, and after a wrong one says what to look at, never that the child was wrong. It is
 synthesised ahead of time and shipped as recordings (`docs/ASSETS.md` → _Audio_), and **no person has yet

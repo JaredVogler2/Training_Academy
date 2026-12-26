@@ -20,10 +20,10 @@ It also needs `ffmpeg` with the MP3 encoder (`libmp3lame`), and three models tha
 outside the repository:
 
 - **the voice**: Phonon, a small open model. `model.q8.gguf`, `config.json` and `tokenizer.json` from
-  `gradium/phonon-31m-en` on Hugging Face, together in one folder, and the speaker, `en/Hadley.safetensors`, from
+  `gradium/phonon-31m-en` on Hugging Face, together in one folder, and the speaker, `en/Harper.safetensors`, from
   `gradium/phonon-voices`. The copies the committed clips were made with have SHA-256
   `a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae` (the model) and
-  `a879938aa9a2df0a8220bdadef88137929f71e887bd91e7db205bd5fa11661d2` (Hadley); `src/voice/manifest.json` records
+  `6b3da6e2d796a20c51af892c482bd6509fb88267a221aff83c870843dee2a123` (Harper); `src/voice/manifest.json` records
   them. (Take no other Phonon model without reading its terms: the rest are for non-commercial use only.)
 - **the measure**: `en_US-kristin-medium.onnx` and `en_US-kristin-medium.onnx.json`, from `rhasspy/piper-voices`
   (`en/en_US/kristin/medium/`). This is the plainer synthesiser that was the game's voice before. It is not heard
@@ -33,7 +33,7 @@ outside the repository:
 ## Making clips
 
 ```bash
-~/voice-venv/bin/python -I scripts/voice/make_voice.py --voice <path>/phonon --speaker <path>/Hadley.safetensors --measure <path>/en_US-kristin-medium.onnx --listener <path>/small.en
+~/voice-venv/bin/python -I scripts/voice/make_voice.py --voice <path>/phonon --speaker <path>/Harper.safetensors --measure <path>/en_US-kristin-medium.onnx --listener <path>/small.en
 ```
 
 ```bash
@@ -66,7 +66,7 @@ synthesiser is asked to say the same thing: it knows exactly which of its own sa
 the `onnx` package for that, which is in `requirements.txt`). The two sayings are laid against each other, matching
 what is alike in them moment by moment, and what the second knows of its own is carried across to the first. Tried on
 two voices that both know the answer, this put the beginning of a sound about 20 milliseconds from the truth in the
-middle of the range, and within 60 nine times in ten. Three things about that are worth knowing before changing the
+middle of the range, and within 60 nine times in ten. Four things about that are worth knowing before changing the
 script:
 
 - **A word is cut in the silence before it, not where the second voice says it begins.** A sound that starts
@@ -74,10 +74,16 @@ script:
   heard as "chip".
 - **A word is said at the end of a sentence, not alone and not as a sentence of its own.** Quite alone, "mop" came
   out as "Mopsin"; after a full stop, "Sun." was heard as "Sunday". After "The next word is that, …"
-  nearly every word is right at the first go. A take with no silence before the word is thrown away.
+  nearly every word is right at the first go. A take with no silence before the word is thrown away. ("Man" has a
+  beginning of its own, `CARRIERS`: after a comma it is said as if to somebody, "that, man", with no silence at all.)
 - **A sound is drawn out by a vocoder** (WORLD, through `pyworld`): the word is taken apart into pitch, colour and
   breath, and put together again with the middle of the sound gone through more slowly. Laying short pieces of the
   sound down several times over is simpler, and turned the creak at the end of a vowel into a rattle.
+- **A sentence read aloud is said twelve times, and the best timed is kept.** The recogniser has an opinion of its own
+  of when each word begins: a rough one, a tenth or two of a second out. Where it is far from the marks, the marks are
+  wrong: at a slower pace Harper drew out the first "A" of "A hat on a cat.", and the finger would have been under the
+  hat half a second before she was. So the take is kept in which the two are nearest each other, and one that stops
+  half way is thrown away.
 
 A word in its beats is the word as it is said, cut between its beats, with a breath put in. The recogniser hears
 it before the breaths go in (with them it hears three short words, or none), so `matches` says the right word
@@ -92,8 +98,15 @@ by name in `tests/config/voice.test.ts`.
 
 A word the voice says wrongly as it is written can be given to it in another spelling (`SAID_AS`, near the top of
 the script). Only the voice sees that spelling: what is shown is the word, and what is heard is still held to the
-word as written. @@SAID_AS@@ Reach for it only when the same word is heard wrongly in take after take; a line that
-is heard wrongly once is better reworded.
+word as written. Harper has needed it twice: "Paused." is given to her with an exclamation mark, and "Yum, yum, yum!"
+with hyphens (the recogniser counted four). She needed another kind of help as well: before an n her short i is a
+little open, and "tin", "pin" and "chin" were heard as "ten", "pen" and "chen", so in those three words (`LIFTED`)
+the vowel is moved a little way. Reach for either only when the same word is heard wrongly in take after take; a
+line that is heard wrongly once is better reworded. Both are for one voice, and go when it does.
+
+The recogniser writes down words and not the time between them. Between two sentences Harper leaves half a second to
+seven tenths; in about one line of thirty it was a second or more, and a child would have taken the line for finished.
+A silence longer than seven tenths is cut down to that (`REST`).
 
 That catches a wrong word, a cut-off ending, noise. It does not say whether a clip sounds clear, natural or kind to
 a small child, and nothing here can. **A person has to listen.** The grown-ups' area has a section for it — "The
